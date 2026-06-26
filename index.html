@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>WerkstattPRO · NEUE WELT AUTO</title>
+<style>
+  :root{
+    --navy:#1F2A4D; --navy-deep:#0F1830; --navy-mid:#2A3A5E;
+    --gold:#C9A227; --gold-soft:#E2C76A;
+    --ink:#0c1222; --paper:#F5F6FA; --muted:#7b8499; --line:#e4e7f0;
+    --ok:#27ae60; --warn:#e67e22; --danger:#e74c3c;
+    --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;
+    color:var(--ink);overflow:hidden;position:fixed;inset:0;-webkit-font-smoothing:antialiased;}
+
+  #home{position:absolute;inset:0;
+    background:
+      radial-gradient(120% 70% at 15% 5%, rgba(201,162,39,.20), transparent 55%),
+      radial-gradient(120% 90% at 88% 100%, rgba(78,120,210,.26), transparent 60%),
+      linear-gradient(160deg, var(--navy-deep) 0%, var(--navy) 50%, var(--navy-mid) 100%);
+    display:flex;flex-direction:column;padding:calc(var(--safe-top) + 8px) 0 0;
+    transition:transform .45s cubic-bezier(.2,.8,.2,1), filter .45s, opacity .35s;}
+  #home.dim{transform:scale(.92);filter:blur(8px) brightness(.7);opacity:.6;}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:2px 24px 0;color:#fff;font-size:14px;font-weight:600;height:20px;}
+  .statusbar .right{display:flex;gap:6px;align-items:center;opacity:.95;} .statusbar svg{width:17px;height:17px;}
+  .hometop{padding:10px 24px 2px;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;}
+  .greet .hi{font-size:13px;color:var(--gold-soft);font-weight:600;letter-spacing:.3px;}
+  .greet .nm{font-size:24px;font-weight:700;line-height:1.1;}
+  .greet .clk{font-size:12.5px;opacity:.75;margin-top:3px;font-variant-numeric:tabular-nums;text-transform:capitalize;}
+  .hbtns{display:flex;gap:8px;}
+  .hbtn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);color:#fff;font-size:15px;cursor:pointer;backdrop-filter:blur(10px);display:grid;place-items:center;}
+  .hbtn:active{background:rgba(255,255,255,.28);}
+  .spot{padding:14px 24px 4px;display:flex;justify-content:center;}
+  .spotbar{display:flex;align-items:center;gap:9px;width:100%;max-width:360px;background:rgba(255,255,255,.95);border-radius:24px;padding:11px 16px;cursor:text;box-shadow:0 8px 26px rgba(0,0,0,.22);}
+  .spotbar svg{width:18px;height:18px;color:var(--navy);opacity:.7;flex:none;}
+  .spotbar input{flex:1;border:0;background:transparent;outline:none;color:var(--ink);font-size:15px;font-weight:500;}
+  .spotbar input::placeholder{color:#9aa3b5;font-weight:500;}
+  .spot-hint{text-align:center;color:rgba(255,255,255,.72);font-size:11.5px;margin:8px 0 2px;font-weight:500;}
+  .spot-hint b{color:var(--gold-soft);}
+  .grid-wrap{flex:1;overflow-y:auto;padding:12px 6px 0;-webkit-overflow-scrolling:touch;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 8px;padding:8px 22px 12px;max-width:520px;margin:0 auto;}
+  .app{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;border:0;background:none;padding:0;animation:pop .5s backwards;}
+  @keyframes pop{from{opacity:0;transform:scale(.6) translateY(10px);}to{opacity:1;transform:none;}}
+  .app .icon{width:72px;height:72px;border-radius:26px;display:grid;place-items:center;font-size:33px;box-shadow:0 8px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);position:relative;overflow:hidden;transition:transform .12s;}
+  .app:active .icon{transform:scale(.86);}
+  .app .icon::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.28),transparent 45%);}
+  .app .lbl{font-size:12.5px;color:#fff;font-weight:600;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.4);line-height:1.15;max-width:92px;}
+  .app .badge-n{position:absolute;top:-3px;right:-3px;min-width:21px;height:21px;padding:0 5px;background:var(--danger);color:#fff;border-radius:11px;font-size:11px;font-weight:700;display:grid;place-items:center;border:2px solid var(--navy);z-index:2;}
+  .g-akte{background:linear-gradient(150deg,#C9A227,#8a6d12);} .g-kunden{background:linear-gradient(150deg,#4e8cff,#2257d6);}
+  .g-autos{background:linear-gradient(150deg,#2b3d66,#16203a);} .g-auftrag{background:linear-gradient(150deg,#ff9f43,#e67e22);}
+  .g-kv{background:linear-gradient(150deg,#26c6da,#0a7e94);} .g-rechnung{background:linear-gradient(150deg,#2ecc71,#159255);}
+  .g-annahme{background:linear-gradient(150deg,#a55eea,#6c2bd9);} .g-lager{background:linear-gradient(150deg,#778ca3,#4b5b72);}
+  .g-termine{background:linear-gradient(150deg,#ff6b6b,#c0392b);} .g-kasse{background:linear-gradient(150deg,#20bf6b,#0e7a44);}
+  .g-docs{background:linear-gradient(150deg,#54a0ff,#0c5fd6);} .g-set{background:linear-gradient(150deg,#576574,#2f3640);}
+  .dock{margin:4px 16px calc(var(--safe-bottom) + 14px);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(24px);border-radius:30px;padding:12px 14px;display:flex;justify-content:space-around;}
+  .dock .app .lbl{display:none;} .dock .app .icon{width:58px;height:58px;font-size:27px;border-radius:20px;}
+
+  #appwin{position:absolute;inset:0;z-index:50;background:var(--paper);transform:scale(.4);opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.2,.85,.25,1),opacity .3s;display:flex;flex-direction:column;}
+  #appwin.open{transform:none;opacity:1;pointer-events:auto;}
+  .appbar{background:var(--navy);color:#fff;padding:calc(var(--safe-top) + 12px) 16px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 14px rgba(0,0,0,.18);position:relative;z-index:3;}
+  .appbar .back{background:rgba(255,255,255,.14);border:0;color:#fff;width:38px;height:38px;border-radius:12px;font-size:20px;cursor:pointer;display:grid;place-items:center;flex:none;}
+  .appbar .back:active{background:rgba(255,255,255,.28);} .appbar .titlewrap{flex:1;min-width:0;}
+  .appbar h1{font-size:19px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .appbar .sub{font-size:12px;color:var(--gold-soft);font-weight:600;margin-top:1px;} .appbar .ic{font-size:22px;}
+  .appbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;}
+  .field{margin-bottom:13px;} .field label{display:block;font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:5px;}
+  .field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:13px;font-size:16px;font-family:inherit;background:#fff;outline:none;color:var(--ink);transition:border-color .15s;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);} .field textarea{min-height:80px;resize:vertical;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border-radius:14px;border:0;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;}
+  .btn-primary{background:linear-gradient(150deg,var(--gold),#a8851a);color:var(--navy);box-shadow:0 5px 16px rgba(201,162,39,.35);} .btn-primary:active{transform:translateY(1px);}
+  .btn-navy{background:var(--navy);color:#fff;} .btn-ghost{background:#eef0f7;color:var(--navy);}
+  .btn-ai{background:linear-gradient(135deg,#7b5cff,#a855f7);color:#fff;box-shadow:0 5px 16px rgba(123,92,255,.3);}
+  .btn-sm{padding:9px 13px;font-size:13.5px;border-radius:10px;width:auto;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(20,30,60,.04);}
+  .card h3{margin:0 0 4px;font-size:16px;color:var(--navy);} .card .meta{font-size:13px;color:var(--muted);}
+  .list-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:background .12s;}
+  .list-item:active{background:#f3f5fb;}
+  .list-item .av{width:46px;height:46px;border-radius:13px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;background:linear-gradient(150deg,var(--navy),var(--navy-mid));}
+  .list-item .grow{flex:1;min-width:0;} .list-item .grow b{font-size:15.5px;color:var(--ink);display:block;} .list-item .grow small{color:var(--muted);font-size:13px;}
+  .chev{color:var(--muted);font-size:20px;flex:none;}
+  .plate{display:inline-flex;align-items:center;font-family:"SF Mono",ui-monospace,monospace;font-weight:800;background:#fff;border:2px solid var(--navy);border-radius:7px;padding:3px 9px 3px 22px;font-size:15px;letter-spacing:1px;color:var(--navy);position:relative;}
+  .plate::before{content:"";position:absolute;left:0;top:0;bottom:0;width:15px;background:#003399;border-radius:5px 0 0 5px;}
+  .plate::after{content:"D";position:absolute;left:3px;bottom:3px;color:#fff;font-size:8px;font-weight:700;}
+  .empty{text-align:center;padding:46px 20px;color:var(--muted);} .empty .big{font-size:46px;margin-bottom:10px;opacity:.5;} .empty p{margin:6px 0;font-size:14.5px;}
+  .searchbar{display:flex;align-items:center;gap:9px;background:#eef0f7;border:1px solid var(--line);border-radius:13px;padding:11px 14px;margin-bottom:14px;}
+  .searchbar svg{width:18px;height:18px;color:var(--navy);opacity:.6;} .searchbar input{flex:1;border:0;background:transparent;outline:none;font-size:15px;color:var(--ink);}
+  .tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+  .tag-auftrag{background:#fff2e3;color:#b35900;} .tag-kv{background:#e0f7fa;color:#006978;} .tag-rechnung{background:#e4f8ec;color:#0f7a3d;} .tag-annahme{background:#f1e7fd;color:#5b21b6;} .tag-doc{background:#e7f0ff;color:#1452c4;}
+  .tag-ein{background:#e4f8ec;color:#0f7a3d;} .tag-aus{background:#fdeaea;color:#c0392b;}
+  .dropzone{border:2.5px dashed var(--gold);border-radius:18px;padding:28px 18px;text-align:center;background:linear-gradient(180deg,#fffdf4,#fff);color:var(--navy);cursor:pointer;margin-bottom:14px;transition:.15s;}
+  .dropzone.drag{background:#fff6dd;border-color:#a8851a;} .dropzone .di{font-size:38px;} .dropzone b{display:block;margin-top:8px;font-size:15px;} .dropzone small{color:var(--muted);}
+  .cloud-row{display:flex;gap:9px;margin-bottom:16px;} .cloud-btn{flex:1;border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px 6px;text-align:center;cursor:pointer;font-size:12px;font-weight:600;color:var(--navy);} .cloud-btn .ci{font-size:22px;display:block;margin-bottom:3px;}
+  .akte-hero{background:linear-gradient(150deg,var(--navy),var(--navy-mid));color:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(15,24,48,.3);}
+  .akte-hero .ah-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;} .akte-hero h2{margin:0 0 3px;font-size:21px;} .akte-hero .owner{color:var(--gold-soft);font-weight:600;font-size:14px;}
+  .akte-hero .specs{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px;} .akte-hero .spec{background:rgba(255,255,255,.12);border-radius:9px;padding:6px 10px;font-size:12px;} .akte-hero .spec b{color:#fff;}
+  .sec-title{font-size:13px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.7px;margin:18px 2px 9px;display:flex;align-items:center;gap:7px;}
+  .sec-title .cnt{background:var(--gold);color:var(--navy);border-radius:20px;padding:1px 8px;font-size:11px;}
+
+  /* KASSE */
+  .kasse-bal{background:linear-gradient(150deg,var(--navy),var(--navy-mid));color:#fff;border-radius:18px;padding:18px;margin-bottom:12px;}
+  .kasse-bal .l{font-size:13px;opacity:.8;} .kasse-bal .v{font-size:33px;font-weight:800;margin-top:3px;}
+  .kasse-two{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px;}
+  .kasse-two .c{border-radius:15px;padding:14px;color:#fff;} .kasse-two .c .l{font-size:12px;opacity:.85;} .kasse-two .c .v{font-size:20px;font-weight:800;margin-top:2px;}
+  .c-ein{background:linear-gradient(150deg,#27ae60,#1a8049);} .c-aus{background:linear-gradient(150deg,#e74c3c,#b0341f);}
+
+  /* CALENDAR */
+  .cal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .cal-head b{font-size:16px;color:var(--navy);text-transform:capitalize;}
+  .cal-nav{width:34px;height:34px;border-radius:10px;border:0;background:#eef0f7;color:var(--navy);font-size:18px;cursor:pointer;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-grid .wd{text-align:center;font-size:10.5px;color:var(--muted);font-weight:700;padding:2px 0 6px;}
+  .cal-cell{aspect-ratio:1;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;color:var(--ink);position:relative;}
+  .cal-cell.muted{color:#c8cdd9;} .cal-cell.today{outline:2px solid var(--gold);outline-offset:-2px;}
+  .cal-cell.sel{background:var(--navy);color:#fff;font-weight:700;}
+  .cal-cell .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);position:absolute;bottom:5px;} .cal-cell.sel .dot{background:#fff;}
+
+  #lock{position:absolute;inset:0;z-index:300;background:radial-gradient(120% 80% at 50% 0%,rgba(201,162,39,.18),transparent 55%),linear-gradient(160deg,var(--navy-deep),var(--navy) 55%,var(--navy-mid));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--safe-top) + 20px) 24px calc(var(--safe-bottom) + 24px);color:#fff;transition:opacity .35s,transform .35s;}
+  #lock.hide{opacity:0;transform:scale(1.06);pointer-events:none;}
+  .lock-badge{width:72px;height:72px;border-radius:21px;background:linear-gradient(150deg,var(--gold),#a8851a);display:grid;place-items:center;font-weight:900;font-size:25px;color:var(--navy);box-shadow:0 10px 30px rgba(0,0,0,.4);}
+  .lock-title{font-size:22px;font-weight:700;margin:16px 0 2px;} .lock-sub{font-size:13px;color:var(--gold-soft);font-weight:600;letter-spacing:1px;}
+  .lock-name{font-size:15px;color:rgba(255,255,255,.85);margin-top:16px;min-height:20px;font-weight:600;}
+  .dots{display:flex;gap:16px;margin:16px 0 24px;} .dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.55);transition:.15s;} .dots i.on{background:#fff;border-color:#fff;}
+  .dots.err{animation:shake .4s;} .dots.err i{border-color:var(--danger);}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .pad{display:grid;grid-template-columns:repeat(3,74px);gap:16px;}
+  .pad button{width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;font-size:27px;font-weight:500;cursor:pointer;backdrop-filter:blur(10px);transition:.1s;}
+  .pad button:active{background:rgba(255,255,255,.3);transform:scale(.94);} .pad button.fn{background:none;border:0;font-size:14px;font-weight:600;}
+  .appchk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px;}
+  .appchk label{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:10px;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;}
+  .appchk label.sel{border-color:var(--gold);background:#fffdf3;} .appchk input{width:auto;accent-color:var(--gold);}
+  .role-pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;background:var(--gold);color:var(--navy);} .role-pill.staff{background:#e7f0ff;color:#1452c4;}
+  #toast{position:fixed;left:50%;bottom:calc(var(--safe-bottom) + 30px);transform:translateX(-50%) translateY(20px);background:rgba(20,26,46,.95);color:#fff;padding:13px 22px;border-radius:30px;font-size:14px;font-weight:600;z-index:400;opacity:0;pointer-events:none;transition:.3s;backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:88%;text-align:center;}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  #sheet-bg{position:fixed;inset:0;background:rgba(10,14,28,.45);z-index:100;opacity:0;pointer-events:none;transition:.3s;backdrop-filter:blur(2px);} #sheet-bg.show{opacity:1;pointer-events:auto;}
+  #sheet{position:fixed;left:0;right:0;bottom:0;z-index:101;background:var(--paper);border-radius:22px 22px 0 0;max-height:92vh;overflow-y:auto;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.85,.25,1);padding:8px 18px calc(var(--safe-bottom) + 20px);box-shadow:0 -10px 40px rgba(0,0,0,.25);}
+  #sheet.show{transform:none;} .sheet-handle{width:40px;height:5px;background:#cdd3e0;border-radius:3px;margin:8px auto 14px;} .sheet-title{font-size:20px;font-weight:800;color:var(--navy);margin:0 0 16px;}
+  .ai-box{background:#f5f1ff;border:1.5px solid #e2d8ff;border-radius:14px;padding:13px;margin-bottom:14px;} .ai-box .ai-h{font-size:13px;font-weight:800;color:#7b5cff;margin-bottom:8px;display:flex;align-items:center;gap:6px;} .ai-box textarea{min-height:64px;}
+  .spin{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;} @keyframes sp{to{transform:rotate(360deg);}}
+  ::-webkit-scrollbar{width:0;height:0;}
+</style>
+</head>
+<body>
+<div id="lock"></div>
+<div id="home">
+  <div class="statusbar"><span id="sb-time">07:50</span>
+    <span class="right">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 17h3v2H2zm5-4h3v6H7zm5-4h3v10h-3zm5-4h3v14h-3z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6C7 6 2.7 8.1 0 11.5L12 23l12-11.5C21.3 8.1 17 6 12 6z" opacity=".9"/></svg>
+      <svg viewBox="0 0 26 14" fill="none"><rect x="1" y="2" width="20" height="10" rx="3" stroke="currentColor" stroke-width="1.5" opacity=".6"/><rect x="3" y="4" width="15" height="6" rx="1.5" fill="currentColor"/></svg>
+    </span></div>
+  <div class="hometop">
+    <div class="greet"><div class="hi">NEUE WELT AUTO · BERLIN</div><div class="nm" id="greet-name">Willkommen</div><div class="clk" id="greet-clk"></div></div>
+    <div class="hbtns"><button class="hbtn" onclick="openLangSheet()" title="Sprache">🌐</button><button class="hbtn" onclick="lockNow()" title="Sperren">🔒</button></div>
+  </div>
+  <div class="spot"><div class="spotbar" onclick="document.getElementById('spot-input').focus()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+    <input id="spot-input" placeholder="Kennzeichen oder Name suchen…" oninput="liveSearch(this.value)"></div></div>
+  <div class="spot-hint" id="spot-hint">Plaka <b>veya</b> isim yaz — her şey çıkar</div>
+  <div class="grid-wrap"><div class="grid" id="appgrid"></div></div>
+  <div class="dock" id="dock"></div>
+</div>
+<div id="appwin"><div class="appbar"><button class="back" onclick="closeApp()">‹</button><div class="titlewrap"><h1 id="app-title">App</h1><div class="sub" id="app-sub">NEUE WELT AUTO</div></div><span class="ic" id="app-ic"></span></div><div class="appbody" id="appbody"></div></div>
+<div id="sheet-bg" onclick="closeSheet()"></div>
+<div id="sheet"><div class="sheet-handle"></div><div id="sheet-content"></div></div>
+<div id="toast"></div>
+
+<script>
+const BRAND={navy:'#1F2A4D',gold:'#C9A227',ustid:'DE462158832',steuer:'17/465/02743',name:'Neue Welt Auto Service Berlin',addr:'Antonienstraße 34 N–P · 13403 Berlin'};
+
+/* ===== i18n (6 Sprachen) ===== */
+const LANGS=[{c:'de',f:'🇩🇪',n:'Deutsch'},{c:'tr',f:'🇹🇷',n:'Türkçe'},{c:'ru',f:'🇷🇺',n:'Русский'},{c:'uk',f:'🇺🇦',n:'Українська'},{c:'en',f:'🇬🇧',n:'English'},{c:'es',f:'🇪🇸',n:'Español'}];
+let lang='de';
+const I18N={
+ de:{hello:'Hallo',welcome:'Willkommen',search:'Kennzeichen oder Name suchen…',hint:'Kennzeichen <b>oder</b> Name — alles erscheint',save:'Speichern',del:'Löschen',new:'Neu anlegen',srch:'Suchen…',income:'Einnahmen',expense:'Ausgaben',balance:'Saldo',today:'Heute',addincome:'+ Einnahme',addexpense:'+ Ausgabe',lang:'Sprache',a_akte:'Fahrzeugakte',a_kunden:'Kunden',a_autos:'Fahrzeuge',a_auftrag:'Aufträge',a_kv:'Kostenvor.',a_rechnung:'Rechnungen',a_annahme:'Annahme',a_lager:'Lager',a_termine:'Termine',a_kasse:'Kasse',a_docs:'Dokumente',a_set:'Einstellungen'},
+ tr:{hello:'Merhaba',welcome:'Hoş geldin',search:'Plaka veya isim ara…',hint:'Plaka <b>veya</b> isim yaz — hepsi çıkar',save:'Kaydet',del:'Sil',new:'Yeni ekle',srch:'Ara…',income:'Gelir',expense:'Gider',balance:'Bakiye',today:'Bugün',addincome:'+ Gelir',addexpense:'+ Gider',lang:'Dil',a_akte:'Araç Dosyası',a_kunden:'Müşteriler',a_autos:'Araçlar',a_auftrag:'İş Emirleri',a_kv:'Teklif',a_rechnung:'Faturalar',a_annahme:'Kabul',a_lager:'Depo',a_termine:'Randevular',a_kasse:'Kasa',a_docs:'Belgeler',a_set:'Ayarlar'},
+ ru:{hello:'Привет',welcome:'Добро пожаловать',search:'Номер или имя…',hint:'Номер <b>или</b> имя — всё появится',save:'Сохранить',del:'Удалить',new:'Создать',srch:'Поиск…',income:'Доходы',expense:'Расходы',balance:'Баланс',today:'Сегодня',addincome:'+ Доход',addexpense:'+ Расход',lang:'Язык',a_akte:'Картотека',a_kunden:'Клиенты',a_autos:'Автомобили',a_auftrag:'Заказы',a_kv:'Смета',a_rechnung:'Счета',a_annahme:'Приёмка',a_lager:'Склад',a_termine:'Записи',a_kasse:'Касса',a_docs:'Документы',a_set:'Настройки'},
+ uk:{hello:'Привіт',welcome:'Ласкаво просимо',search:'Номер або імʼя…',hint:'Номер <b>або</b> імʼя — усе зʼявиться',save:'Зберегти',del:'Видалити',new:'Створити',srch:'Пошук…',income:'Доходи',expense:'Витрати',balance:'Баланс',today:'Сьогодні',addincome:'+ Дохід',addexpense:'+ Витрата',lang:'Мова',a_akte:'Картка авто',a_kunden:'Клієнти',a_autos:'Автомобілі',a_auftrag:'Замовлення',a_kv:'Кошторис',a_rechnung:'Рахунки',a_annahme:'Приймання',a_lager:'Склад',a_termine:'Записи',a_kasse:'Каса',a_docs:'Документи',a_set:'Налаштування'},
+ en:{hello:'Hi',welcome:'Welcome',search:'Plate or name…',hint:'Plate <b>or</b> name — everything shows',save:'Save',del:'Delete',new:'Add new',srch:'Search…',income:'Income',expense:'Expenses',balance:'Balance',today:'Today',addincome:'+ Income',addexpense:'+ Expense',lang:'Language',a_akte:'Vehicle File',a_kunden:'Customers',a_autos:'Vehicles',a_auftrag:'Work Orders',a_kv:'Quote',a_rechnung:'Invoices',a_annahme:'Intake',a_lager:'Stock',a_termine:'Appointments',a_kasse:'Cash',a_docs:'Documents',a_set:'Settings'},
+ es:{hello:'Hola',welcome:'Bienvenido',search:'Matrícula o nombre…',hint:'Matrícula <b>o</b> nombre — aparece todo',save:'Guardar',del:'Eliminar',new:'Añadir',srch:'Buscar…',income:'Ingresos',expense:'Gastos',balance:'Saldo',today:'Hoy',addincome:'+ Ingreso',addexpense:'+ Gasto',lang:'Idioma',a_akte:'Ficha del vehículo',a_kunden:'Clientes',a_autos:'Vehículos',a_auftrag:'Órdenes',a_kv:'Presupuesto',a_rechnung:'Facturas',a_annahme:'Recepción',a_lager:'Almacén',a_termine:'Citas',a_kasse:'Caja',a_docs:'Documentos',a_set:'Ajustes'}
+};
+function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.de[k]||k;}
+
+/* ===== DB ===== */
+let db;
+const DATA=['kunden','fahrzeuge','auftraege','kostenvoranschlaege','rechnungen','annahmen','termine','lager','kasse','dokumente'];
+const ALL_STORES=[...DATA,'users','meta'];
+function openDB(){return new Promise((res,rej)=>{
+  const r=indexedDB.open('NWASB_OS',3);
+  r.onupgradeneeded=e=>{const d=e.target.result;
+    ALL_STORES.forEach(s=>{ if(!d.objectStoreNames.contains(s)){
+      if(s==='meta'){d.createObjectStore('meta',{keyPath:'k'});}
+      else{const os=d.createObjectStore(s,{keyPath:'id',autoIncrement:true});
+        if(s!=='kunden'&&s!=='users') os.createIndex('kennzeichen','kennzeichen',{unique:false});}
+    }});};
+  r.onsuccess=e=>{db=e.target.result;res();}; r.onerror=e=>rej(e);});}
+function tx(s,m='readonly'){return db.transaction(s,m).objectStore(s);}
+function add(s,o){return new Promise((res,rej)=>{const r=tx(s,'readwrite').add(o);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+function put(s,o){return new Promise((res,rej)=>{const r=tx(s,'readwrite').put(o);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+function del(s,id){return new Promise((res,rej)=>{const r=tx(s,'readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error);});}
+function all(s){return new Promise((res,rej)=>{const r=tx(s).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});}
+function byPlate(s,kz){return all(s).then(rows=>rows.filter(x=>normKZ(x.kennzeichen)===normKZ(kz)));}
+async function getMeta(k){try{const r=await new Promise((res)=>{const q=tx('meta').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});return r?r.v:null;}catch(e){return null;}}
+async function setMeta(k,v){await put('meta',{k,v});}
+
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const todayISO=()=>new Date().toLocaleDateString('sv-SE');
+const isISO=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+function toISO(v){if(isISO(v))return v;const m=/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v||'');if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return todayISO();}
+const fmtD=v=>isISO(v)?new Date(v+'T00:00').toLocaleDateString('de-DE'):(v||'');
+const today=()=>new Date().toLocaleDateString('de-DE');
+const eur=n=>(Number(n)||0).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const normKZ=s=>(s||'').toUpperCase().replace(/[\s-]/g,'');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function tick(){const d=new Date();const hm=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('#sb-time').textContent=hm;const g=$('#greet-clk');if(g)g.textContent=hm+' · '+d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});}
+
+/* ===== APPS ===== */
+const APPS=[
+  {id:'akte',ic:'🗃️',g:'g-akte',sub:'Alles unter dem Kennzeichen'},
+  {id:'kunden',ic:'👤',g:'g-kunden',sub:'Kundenstamm'},
+  {id:'autos',ic:'🚗',g:'g-autos',sub:'Fahrzeugstamm'},
+  {id:'auftrag',ic:'📝',g:'g-auftrag',sub:'Werkstattaufträge'},
+  {id:'kv',ic:'🧾',g:'g-kv',sub:'Kostenvoranschläge'},
+  {id:'rechnung',ic:'💶',g:'g-rechnung',sub:'inkl. 19% MwSt'},
+  {id:'annahme',ic:'🤝',g:'g-annahme',sub:'Fahrzeugannahme'},
+  {id:'lager',ic:'📦',g:'g-lager',sub:'Teile & Bestand'},
+  {id:'termine',ic:'📅',g:'g-termine',sub:'Kalender'},
+  {id:'kasse',ic:'💰',g:'g-kasse',sub:'Einnahmen & Ausgaben'},
+  {id:'docs',ic:'📁',g:'g-docs',sub:'Upload · Dropbox · Drive · Excel'},
+  {id:'set',ic:'⚙️',g:'g-set',sub:'Stammdaten · Benutzer · Daten'},
+];
+const ALL_IDS=APPS.map(a=>a.id);
+const STAFF_PICKABLE=APPS.filter(a=>a.id!=='set').map(a=>a.id);
+const DOCK=['akte','kunden','autos','docs'];
+function appLabel(id){return t('a_'+id);}
+
+let currentUser=null;
+function allowedApps(){if(!currentUser)return [];return currentUser.role==='chef'?ALL_IDS:(currentUser.apps||[]);}
+function canOpen(id){return allowedApps().includes(id);}
+
+function applyChrome(){
+  $('#spot-input').placeholder=t('search');$('#spot-hint').innerHTML=t('hint');
+  $('#greet-name').textContent=currentUser?(t('hello')+', '+currentUser.name.split(' ')[0]):t('welcome');
+}
+async function renderHome(){
+  applyChrome();
+  const allow=allowedApps();const grid=$('#appgrid');grid.innerHTML='';
+  const counts={auftrag:(await all('auftraege')).length,rechnung:(await all('rechnungen')).length,termine:(await all('termine')).length};
+  APPS.filter(a=>allow.includes(a.id)).forEach((a,i)=>{
+    const b=document.createElement('button');b.className='app';b.style.animationDelay=(i*0.03)+'s';b.onclick=()=>openApp(a.id);
+    const n=counts[a.id];
+    b.innerHTML=`<div class="icon ${a.g}">${a.ic}${n?`<span class="badge-n">${n>99?'99+':n}</span>`:''}</div><span class="lbl">${appLabel(a.id)}</span>`;
+    grid.appendChild(b);});
+  const dock=$('#dock');dock.innerHTML='';
+  DOCK.filter(id=>allow.includes(id)).forEach(id=>{const a=APPS.find(x=>x.id===id);const b=document.createElement('button');b.className='app';b.onclick=()=>openApp(id);b.innerHTML=`<div class="icon ${a.g}">${a.ic}</div>`;dock.appendChild(b);});
+}
+
+/* ===== LANG sheet ===== */
+function openLangSheet(){openSheet(`<div class="sheet-title">🌐 ${t('lang')}</div>`+LANGS.map(l=>`<div class="list-item" onclick="setLang('${l.c}')"><div class="av" style="background:#fff;font-size:22px">${l.f}</div><div class="grow"><b>${l.n}</b></div>${l.c===lang?'<span class="chev">✓</span>':'<span class="chev">›</span>'}</div>`).join(''));}
+async function setLang(c){lang=c;await setMeta('lang',c);closeSheet();closeApp();renderHome();}
+
+/* ===== LOCK ===== */
+let pinBuf='';
+async function boot(){await openDB();lang=(await getMeta('lang'))||'de';tick();setInterval(tick,1000);
+  const users=await all('users');if(!users.length)showSetup();else showLock();}
+function showSetup(){$('#lock').classList.remove('hide');
+  $('#lock').innerHTML=`<div class="lock-badge">NW</div><div class="lock-title">Erste Einrichtung</div><div class="lock-sub">CHEF-ZUGANG ANLEGEN</div>
+    <div style="width:100%;max-width:320px;margin-top:22px">
+      <div class="field"><label style="color:#fff">Dein Name</label><input id="su-name" value="Turgut" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff"></div>
+      <div class="field"><label style="color:#fff">4-stelliger Code</label><input id="su-pin" inputmode="numeric" maxlength="4" type="password" placeholder="••••" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;letter-spacing:8px;text-align:center;font-size:20px"></div>
+      <button class="btn btn-primary" onclick="doSetup()">Loslegen</button></div>`;}
+async function doSetup(){const name=$('#su-name').value.trim()||'Chef';const pin=$('#su-pin').value.trim();
+  if(!/^\d{4}$/.test(pin)){toast('Bitte 4 Ziffern');return;}
+  await add('users',{name,pin,role:'chef',apps:ALL_IDS});currentUser={name,pin,role:'chef',apps:ALL_IDS};unlock();}
+function showLock(){pinBuf='';$('#lock').classList.remove('hide');
+  $('#lock').innerHTML=`<div class="lock-badge">NW</div><div class="lock-title">WerkstattPRO</div><div class="lock-sub">NEUE WELT AUTO · BERLIN</div>
+    <div class="lock-name" id="lock-name">Code</div><div class="dots" id="lock-dots"><i></i><i></i><i></i><i></i></div><div class="pad" id="lock-pad"></div>`;
+  const pad=$('#lock-pad');['1','2','3','4','5','6','7','8','9','','0','del'].forEach(k=>{const b=document.createElement('button');
+    if(k===''){b.style.visibility='hidden';}else if(k==='del'){b.className='fn';b.textContent='⌫';b.onclick=()=>{pinBuf=pinBuf.slice(0,-1);drawDots();};}else{b.textContent=k;b.onclick=()=>pinDigit(k);}pad.appendChild(b);});}
+function drawDots(){const d=$('#lock-dots');if(!d)return;[...d.children].forEach((el,i)=>el.classList.toggle('on',i<pinBuf.length));}
+async function pinDigit(k){if(pinBuf.length>=4)return;pinBuf+=k;drawDots();
+  if(pinBuf.length===4){const u=(await all('users')).find(x=>x.pin===pinBuf);
+    if(u){currentUser=u;unlock();}else{const d=$('#lock-dots');d.classList.add('err');$('#lock-name').textContent='✕';setTimeout(()=>{pinBuf='';drawDots();d.classList.remove('err');$('#lock-name').textContent='Code';},600);}}}
+async function unlock(){await renderHome();$('#lock').classList.add('hide');}
+function lockNow(){closeApp();currentUser=null;showLock();}
+
+/* ===== app open/close ===== */
+function openApp(id){if(!canOpen(id)){toast(t('a_'+id)+' 🔒');return;}
+  const a=APPS.find(x=>x.id===id);if(!a)return;
+  $('#app-title').textContent=appLabel(id);$('#app-sub').textContent=a.sub;$('#app-ic').textContent=a.ic;
+  $('#home').classList.add('dim');$('#appwin').classList.add('open');
+  (RENDER[id]||(()=>$('#appbody').innerHTML='<div class="empty"><div class="big">🚧</div></div>'))();}
+function closeApp(){$('#appwin').classList.remove('open');$('#home').classList.remove('dim');if(currentUser)renderHome();}
+function openSheet(html){$('#sheet-content').innerHTML=html;$('#sheet-bg').classList.add('show');$('#sheet').classList.add('show');}
+function closeSheet(){$('#sheet-bg').classList.remove('show');$('#sheet').classList.remove('show');}
+let _st;function liveSearch(v){clearTimeout(_st);_st=setTimeout(()=>{if(!canOpen('akte')){toast('🔒');return;}openApp('akte');setTimeout(()=>{const i=$('#akte-search');if(i){i.value=v;akteSearch(v);}},120);},250);}
+
+/* ===== SMART-AUSFÜLLEN ===== */
+function aiBox(prefix,entity){return `<div class="ai-box"><div class="ai-h">✨ Smart-Ausfüllen <span style="margin-left:auto;font-weight:600;color:#9b8bd6;font-size:11px">Excel · ChatGPT · Foto</span></div>
+  <textarea id="ai-${prefix}-text" placeholder="Text einfügen (Excel-Zeile, ChatGPT, Fahrzeugschein…)"></textarea>
+  <input type="file" id="ai-${prefix}-img" accept="image/*" style="display:none" onchange="aiFromImage('${prefix}','${entity}',this.files[0])">
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-ai btn-sm" style="flex:1" id="ai-${prefix}-go" onclick="aiFromText('${prefix}','${entity}')">✨ Aus Text füllen</button>
+  <button class="btn btn-ghost btn-sm" onclick="document.getElementById('ai-${prefix}-img').click()">📷 Foto</button></div></div>`;}
+const SCHEMA={
+  kunde:{fields:['name','tel','mail','adr','plz','ort'],map:{name:'k-name',tel:'k-tel',mail:'k-mail',adr:'k-adr',plz:'k-plz',ort:'k-ort'}},
+  fahrzeug:{fields:['kennzeichen','modell','vin','hsntsn','km','ez','halterName','halterTel'],map:{kennzeichen:'f-kz',modell:'f-modell',vin:'f-vin',hsntsn:'f-hsntsn',km:'f-km',ez:'f-ez',halterName:'f-neuname',halterTel:'f-neutel'}},
+  auftrag:{fields:['kennzeichen','titel','beschreibung','datum'],map:{kennzeichen:'a-kz-txt',titel:'a-titel',beschreibung:'a-besch',datum:'a-datum'}},
+  kv:{fields:['kennzeichen','titel','beschreibung','summe','datum'],map:{kennzeichen:'kv-kz-txt',titel:'kv-titel',beschreibung:'kv-besch',summe:'kv-summe',datum:'kv-datum'}},
+  rechnung:{fields:['kennzeichen','nummer','beschreibung','netto','brutto','datum'],map:{kennzeichen:'r-kz-txt',nummer:'r-nummer',beschreibung:'r-besch',netto:'r-netto',brutto:'r-brutto',datum:'r-datum'}},
+  annahme:{fields:['kennzeichen','km','tank','anmerkung','datum'],map:{kennzeichen:'an-kz-txt',km:'an-km',tank:'an-tank',anmerkung:'an-anmerkung',datum:'an-datum'}},
+  termin:{fields:['kennzeichen','titel','datum','zeit'],map:{kennzeichen:'t-kz-txt',titel:'t-titel',datum:'t-datum',zeit:'t-zeit'}},
+  lager:{fields:['bez','nummer','bestand','preis'],map:{bez:'l-bez',nummer:'l-nummer',bestand:'l-bestand',preis:'l-preis'}},
+  kasse:{fields:['typ','betrag','kategorie','beschreibung','datum'],map:{typ:'ks-typ',betrag:'ks-betrag',kategorie:'ks-kat',beschreibung:'ks-besch',datum:'ks-datum'}},
+};
+function setVal(id,v){const el=document.getElementById(id);if(el&&v!=null&&v!=='')el.value=isISO(el.type==='date'?toISO(v):v)&&el.type==='date'?toISO(v):v;}
+function fillEntity(entity,data){const sc=SCHEMA[entity];if(!sc)return;
+  Object.entries(sc.map).forEach(([f,id])=>{let v=data[f];if(v==null||v==='')return;const el=document.getElementById(id);if(!el)return;if(el.type==='date')v=toISO(v);el.value=v;});
+  if(data.kennzeichen){const sel=document.querySelector('[id$="-kz"]');if(sel&&sel.tagName==='SELECT')[...sel.options].forEach(o=>{if(normKZ(o.value)===normKZ(data.kennzeichen))sel.value=o.value;});}}
+function aiText(d){return (d&&d.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');}
+async function callAnthropic(content){
+  const body={model:'claude-sonnet-4-6',max_tokens:1024,messages:[{role:'user',content}]};
+  // 1) Sicherer Server-Weg (eigene Domain mit /api/extract – Key bleibt geheim)
+  try{const r=await fetch('/api/extract',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok)return aiText(await r.json());}catch(e){/* kein Proxy -> weiter */}
+  // 2) Direkt (Vorschau ohne Key, oder lokaler Key aus Einstellungen)
+  const key=await getMeta('anthropicKey');const headers={'content-type':'application/json'};
+  if(key){headers['x-api-key']=key;headers['anthropic-version']='2023-06-01';headers['anthropic-dangerous-direct-browser-access']='true';}
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify(body)});
+  if(!res.ok)throw new Error(res.status+' '+(await res.text()).slice(0,120));
+  return aiText(await res.json());}
+function parseJSON(tx){tx=(tx||'').replace(/```json|```/g,'').trim();const a=tx.indexOf('{'),b=tx.lastIndexOf('}');if(a>=0&&b>=0)tx=tx.slice(a,b+1);return JSON.parse(tx);}
+function aiPrompt(entity){return `Du bist Datenextraktor für eine deutsche Kfz-Werkstatt. Gib AUSSCHLIESSLICH ein JSON-Objekt zurück mit genau diesen Schlüsseln: ${SCHEMA[entity].fields.join(', ')}. Unbekannt = "". Kennzeichen großgeschrieben (z.B. B-NW 1234). Datum als YYYY-MM-DD. Beträge als Zahl mit Punkt. Bei Kasse: typ ist "ein" (Einnahme) oder "aus" (Ausgabe).`;}
+async function aiFromText(prefix,entity){const txt=$('#ai-'+prefix+'-text').value.trim();if(!txt){toast('Önce metin yapıştır');return;}
+  const btn=$('#ai-'+prefix+'-go');const old=btn.innerHTML;btn.innerHTML='<span class="spin"></span> …';btn.disabled=true;
+  try{const out=await callAnthropic([{type:'text',text:aiPrompt(entity)+'\n\nINHALT:\n'+txt}]);fillEntity(entity,parseJSON(out));toast('Felder gefüllt ✓ — prüfen');}catch(e){aiError(e);}finally{btn.innerHTML=old;btn.disabled=false;}}
+async function aiFromImage(prefix,entity,file){if(!file)return;toast('Foto wird gelesen…');
+  try{const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(file);});
+    const out=await callAnthropic([{type:'image',source:{type:'base64',media_type:file.type||'image/jpeg',data:b64}},{type:'text',text:aiPrompt(entity)}]);
+    fillEntity(entity,parseJSON(out));toast('Aus Foto gefüllt ✓ — prüfen');}catch(e){aiError(e);}}
+function aiError(e){console.warn(e);const s=String(e);if(s.includes('401')||s.includes('403')||s.includes('x-api-key'))toast('API-Key fehlt → Einstellungen → API-Key');else toast('Smart-Ausfüllen nicht möglich (Key/Verbindung)');}
+
+/* ===== RENDERERS ===== */
+const RENDER={};
+RENDER.akte=async function(){$('#appbody').innerHTML=`
+  <div class="searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input id="akte-search" placeholder="${t('search')}" oninput="akteSearch(this.value)"></div><div id="akte-result"></div>`;akteSearch('');};
+async function akteSearch(q){const box=$('#akte-result');const term=(q||'').trim().toLowerCase();const fz=await all('fahrzeuge');const kn=await all('kunden');
+  if(!term){if(!fz.length){box.innerHTML=`<div class="empty"><div class="big">🚗</div><p>—</p><div style="margin-top:14px"><button class="btn btn-primary" onclick="openApp('autos')">+ ${appLabel('autos')}</button></div></div>`;return;}
+    box.innerHTML=`<div class="sec-title">${appLabel('autos')} <span class="cnt">${fz.length}</span></div>`+fz.map(f=>akteLi(f,kn)).join('');return;}
+  const hits=fz.filter(f=>{const k=kn.find(c=>c.id===f.kundeId);return normKZ(f.kennzeichen).includes(normKZ(term))||(k&&(k.name||'').toLowerCase().includes(term))||(f.modell||'').toLowerCase().includes(term);});
+  if(!hits.length){box.innerHTML=`<div class="empty"><div class="big">🔍</div><p>„${esc(q)}" ✕</p></div>`;return;}
+  if(hits.length===1){box.innerHTML=await akteFull(hits[0]);return;}
+  box.innerHTML=`<div class="sec-title">${hits.length}</div>`+hits.map(f=>akteLi(f,kn)).join('');}
+function akteLi(f,kn){const k=kn.find(c=>c.id===f.kundeId);return `<div class="list-item" onclick="openAkteFull(${f.id})"><div class="av">${esc((f.kennzeichen||'KZ').replace(/[^A-Za-z]/g,'').slice(0,2).toUpperCase()||'KZ')}</div><div class="grow"><b>${esc(f.kennzeichen||'—')}</b><small>${esc(f.modell||'')}${k?' · '+esc(k.name):''}</small></div><span class="chev">›</span></div>`;}
+async function openAkteFull(id){const f=(await all('fahrzeuge')).find(x=>x.id===id);$('#akte-result').innerHTML=await akteFull(f);}
+async function akteFull(f){const kn=await all('kunden');const k=kn.find(c=>c.id===f.kundeId);const kz=f.kennzeichen;
+  const auf=await byPlate('auftraege',kz),kvs=await byPlate('kostenvoranschlaege',kz),rech=await byPlate('rechnungen',kz),ann=await byPlate('annahmen',kz),docs=await byPlate('dokumente',kz);
+  const sec=(tt,arr,r)=>`<div class="sec-title">${tt} <span class="cnt">${arr.length}</span></div>${arr.length?arr.map(r).join(''):`<div class="card" style="color:var(--muted);text-align:center;font-size:13px">—</div>`}`;
+  return `<div class="akte-hero"><div class="ah-top"><div><h2>${esc(kz)}</h2><div class="owner">${k?esc(k.name):'—'}</div></div><span class="plate">${esc(kz)}</span></div>
+    <div class="specs">${f.modell?`<span class="spec">🚗 <b>${esc(f.modell)}</b></span>`:''}${f.vin?`<span class="spec">VIN <b>${esc(f.vin)}</b></span>`:''}${f.hsntsn?`<span class="spec">HSN/TSN <b>${esc(f.hsntsn)}</b></span>`:''}${f.km?`<span class="spec">KM <b>${esc(f.km)}</b></span>`:''}${k&&k.tel?`<span class="spec">☎ <b>${esc(k.tel)}</b></span>`:''}</div></div>
+    <div class="row2" style="margin-bottom:6px"><button class="btn btn-navy btn-sm" style="width:100%" onclick="formAuftrag(null,'${esc(kz)}')">+ ${appLabel('auftrag')}</button><button class="btn btn-navy btn-sm" style="width:100%" onclick="formKV(null,'${esc(kz)}')">+ ${appLabel('kv')}</button></div>
+    <div class="row2" style="margin-bottom:6px"><button class="btn btn-navy btn-sm" style="width:100%" onclick="formRechnung(null,'${esc(kz)}')">+ ${appLabel('rechnung')}</button><button class="btn btn-navy btn-sm" style="width:100%" onclick="formAnnahme(null,'${esc(kz)}')">+ ${appLabel('annahme')}</button></div>
+    ${sec('📝',auf,a=>`<div class="card"><span class="tag tag-auftrag">AUFTRAG</span> <b style="float:right">${fmtD(a.datum)}</b><h3 style="clear:both">${esc(a.titel||'')}</h3><div class="meta">${esc(a.beschreibung||'')}</div></div>`)}
+    ${sec('🧾',kvs,a=>`<div class="card"><span class="tag tag-kv">KV</span> <b style="float:right">${eur(a.summe)}</b><h3 style="clear:both">${esc(a.titel||'')}</h3><div class="meta">${fmtD(a.datum)} · netto</div></div>`)}
+    ${sec('💶',rech,a=>`<div class="card"><span class="tag tag-rechnung">RECHNUNG</span> <b style="float:right">${eur(a.brutto)}</b><h3 style="clear:both">${esc(a.nummer||'')}</h3><div class="meta">${fmtD(a.datum)} · inkl. 19% MwSt</div></div>`)}
+    ${sec('🤝',ann,a=>`<div class="card"><span class="tag tag-annahme">ANNAHME</span> <b style="float:right">${fmtD(a.datum)}</b><h3 style="clear:both">Annahme</h3><div class="meta">KM ${esc(a.km||'—')} · ${esc(a.anmerkung||'')}</div></div>`)}
+    ${sec('📁',docs,d=>`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:26px">${fileIcon(d.typ)}</span><div class="grow"><b>${esc(d.name)}</b><div class="meta">${fmtD(d.datum)} · ${(d.size/1024).toFixed(0)} KB</div></div><button class="btn btn-ghost btn-sm" onclick="downloadDoc(${d.id})">↓</button></div>`)}`;}
+function fileIcon(t){t=(t||'').toLowerCase();if(t.includes('pdf'))return'📄';if(t.includes('image'))return'🖼️';if(t.includes('sheet')||t.includes('excel')||t.includes('csv'))return'📊';if(t.includes('word'))return'📝';return'📎';}
+
+RENDER.kunden=async function(){const rows=await all('kunden');$('#appbody').innerHTML=`<button class="btn btn-primary" onclick="formKunde()" style="margin-bottom:14px">+ ${t('new')}</button>
+  <div class="searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="${t('srch')}" oninput="filterList('kunden-list',this.value)"></div>
+  <div id="kunden-list">${rows.length?rows.map(k=>`<div class="list-item" data-s="${esc((k.name+' '+(k.tel||'')).toLowerCase())}" onclick="formKunde(${k.id})"><div class="av">${esc((k.name||'?').slice(0,2).toUpperCase())}</div><div class="grow"><b>${esc(k.name)}</b><small>${esc(k.tel||'')}${k.ort?' · '+esc(k.ort):''}</small></div><span class="chev">›</span></div>`).join(''):`<div class="empty"><div class="big">👤</div></div>`}</div>`;};
+async function formKunde(id){const k=(await all('kunden')).find(x=>x.id===id)||{};
+  openSheet(`<div class="sheet-title">${appLabel('kunden')}</div>${aiBox('k','kunde')}
+    <div class="field"><label>Name *</label><input id="k-name" value="${esc(k.name||'')}"></div>
+    <div class="row2"><div class="field"><label>Telefon</label><input id="k-tel" value="${esc(k.tel||'')}"></div><div class="field"><label>E-Mail</label><input id="k-mail" value="${esc(k.mail||'')}"></div></div>
+    <div class="field"><label>Adresse</label><input id="k-adr" value="${esc(k.adr||'')}"></div>
+    <div class="row2"><div class="field"><label>PLZ</label><input id="k-plz" value="${esc(k.plz||'')}"></div><div class="field"><label>Ort</label><input id="k-ort" value="${esc(k.ort||'')}"></div></div>
+    <button class="btn btn-primary" onclick="saveKunde(${id||'null'})">${t('save')}</button>
+    ${id?`<button class="btn btn-ghost" style="margin-top:9px" onclick="if(confirm('?'))del('kunden',${id}).then(()=>{closeSheet();RENDER.kunden();toast('✓')})">${t('del')}</button>`:''}`);}
+async function saveKunde(id){const name=$('#k-name').value.trim();if(!name){toast('Name?');return;}const o={name,tel:$('#k-tel').value.trim(),mail:$('#k-mail').value.trim(),adr:$('#k-adr').value.trim(),plz:$('#k-plz').value.trim(),ort:$('#k-ort').value.trim()};
+  if(id){o.id=id;await put('kunden',o);}else await add('kunden',o);closeSheet();RENDER.kunden();toast('✓');}
+
+RENDER.autos=async function(){const rows=await all('fahrzeuge');const kn=await all('kunden');$('#appbody').innerHTML=`<button class="btn btn-primary" onclick="formAuto()" style="margin-bottom:14px">+ ${t('new')}</button>
+  <div class="searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="${t('srch')}" oninput="filterList('autos-list',this.value)"></div>
+  <div id="autos-list">${rows.length?rows.map(f=>{const k=kn.find(c=>c.id===f.kundeId);return `<div class="list-item" data-s="${esc((f.kennzeichen+' '+(f.modell||'')+' '+(k?k.name:'')).toLowerCase())}" onclick="formAuto(${f.id})"><div class="av">🚗</div><div class="grow"><b>${esc(f.kennzeichen)}</b><small>${esc(f.modell||'')}${k?' · '+esc(k.name):''}</small></div><span class="chev">›</span></div>`;}).join(''):`<div class="empty"><div class="big">🚗</div></div>`}</div>`;};
+async function formAuto(id){const f=(await all('fahrzeuge')).find(x=>x.id===id)||{};const kn=await all('kunden');const opts=kn.map(k=>`<option value="${k.id}" ${f.kundeId===k.id?'selected':''}>${esc(k.name)}</option>`).join('');
+  openSheet(`<div class="sheet-title">${appLabel('autos')}</div>${aiBox('f','fahrzeug')}
+    <div class="field"><label>Kennzeichen *</label><input id="f-kz" value="${esc(f.kennzeichen||'')}" placeholder="B-NW 1234" style="text-transform:uppercase;font-weight:700"></div>
+    <div class="field"><label>Halter — vorhanden wählen</label><select id="f-kunde"><option value="">— oder unten neu —</option>${opts}</select></div>
+    <div class="row2"><div class="field"><label>Neuer Halter (Name)</label><input id="f-neuname" placeholder="hier eintragen"></div><div class="field"><label>Telefon</label><input id="f-neutel"></div></div>
+    <div class="field"><label>Marke / Modell</label><input id="f-modell" value="${esc(f.modell||'')}"></div>
+    <div class="row2"><div class="field"><label>VIN (FIN)</label><input id="f-vin" value="${esc(f.vin||'')}"></div><div class="field"><label>HSN/TSN</label><input id="f-hsntsn" value="${esc(f.hsntsn||'')}"></div></div>
+    <div class="row2"><div class="field"><label>KM-Stand</label><input id="f-km" value="${esc(f.km||'')}"></div><div class="field"><label>Erstzulassung</label><input id="f-ez" value="${esc(f.ez||'')}"></div></div>
+    <button class="btn btn-primary" onclick="saveAuto(${id||'null'})">${t('save')}</button>
+    ${id?`<button class="btn btn-ghost" style="margin-top:9px" onclick="if(confirm('?'))del('fahrzeuge',${id}).then(()=>{closeSheet();RENDER.autos();toast('✓')})">${t('del')}</button>`:''}`);}
+async function saveAuto(id){const kz=$('#f-kz').value.trim().toUpperCase();if(!kz){toast('Kennzeichen?');return;}
+  let kundeId=Number($('#f-kunde').value)||null;const neuName=$('#f-neuname').value.trim();
+  if(!kundeId&&neuName){kundeId=await add('kunden',{name:neuName,tel:$('#f-neutel').value.trim()});toast('Halter „'+neuName+'" ✓');}
+  const o={kennzeichen:kz,kundeId,modell:$('#f-modell').value.trim(),vin:$('#f-vin').value.trim(),hsntsn:$('#f-hsntsn').value.trim(),km:$('#f-km').value.trim(),ez:$('#f-ez').value.trim()};
+  if(id){o.id=id;await put('fahrzeuge',o);}else await add('fahrzeuge',o);closeSheet();RENDER.autos();toast('✓');}
+
+async function plateField(prefix,sel){const f=await all('fahrzeuge');return `<div class="field"><label>Kennzeichen *</label><select id="${prefix}-kz">${`<option value="">— wählen —</option>`+f.map(x=>`<option value="${esc(x.kennzeichen)}" ${sel===x.kennzeichen?'selected':''}>${esc(x.kennzeichen)} · ${esc(x.modell||'')}</option>`).join('')}</select><input id="${prefix}-kz-txt" style="display:none"></div>`;}
+function delBtn(store,id,re){return `<button class="btn btn-ghost" style="margin-top:9px" onclick="if(confirm('?'))del('${store}',${id}).then(()=>{closeSheet();${re}();toast('✓')})">${t('del')}</button>`;}
+
+RENDER.auftrag=()=>listModule('auftraege','📝','formAuftrag',r=>`<b>${esc(r.titel||'')}</b><small>${esc(r.kennzeichen||'')} · ${fmtD(r.datum)}</small>`);
+async function formAuftrag(id,kz){const r=(await all('auftraege')).find(x=>x.id===id)||{kennzeichen:kz||'',datum:todayISO()};
+  openSheet(`<div class="sheet-title">${appLabel('auftrag')}</div>${aiBox('a','auftrag')}${await plateField('a',r.kennzeichen)}
+    <div class="field"><label>Titel</label><input id="a-titel" value="${esc(r.titel||'')}"></div>
+    <div class="field"><label>Beschreibung</label><textarea id="a-besch">${esc(r.beschreibung||'')}</textarea></div>
+    <div class="field"><label>Datum</label><input id="a-datum" type="date" value="${esc(toISO(r.datum))}"></div>
+    <button class="btn btn-primary" onclick="saveGeneric('auftraege','a',${id||'null'},RENDER.auftrag)">${t('save')}</button>${id?delBtn('auftraege',id,'RENDER.auftrag'):''}`);}
+
+RENDER.kv=()=>listModule('kostenvoranschlaege','🧾','formKV',r=>`<b>${esc(r.titel||'')}</b><small>${esc(r.kennzeichen||'')} · ${eur(r.summe)} netto</small>`);
+async function formKV(id,kz){const r=(await all('kostenvoranschlaege')).find(x=>x.id===id)||{kennzeichen:kz||'',datum:todayISO()};
+  openSheet(`<div class="sheet-title">${appLabel('kv')}</div>${aiBox('kv','kv')}${await plateField('kv',r.kennzeichen)}
+    <div class="field"><label>Titel</label><input id="kv-titel" value="${esc(r.titel||'')}"></div>
+    <div class="field"><label>Beschreibung</label><textarea id="kv-besch">${esc(r.beschreibung||'')}</textarea></div>
+    <div class="row2"><div class="field"><label>Summe (netto)</label><input id="kv-summe" type="number" step="0.01" value="${esc(r.summe||'')}"></div><div class="field"><label>Datum</label><input id="kv-datum" type="date" value="${esc(toISO(r.datum))}"></div></div>
+    <div class="meta" style="margin:-4px 0 12px;font-size:12px">Alle Preise verstehen sich netto zzgl. 19% MwSt.</div>
+    <button class="btn btn-primary" onclick="saveGeneric('kostenvoranschlaege','kv',${id||'null'},RENDER.kv)">${t('save')}</button>${id?delBtn('kostenvoranschlaege',id,'RENDER.kv'):''}`);}
+
+RENDER.rechnung=()=>listModule('rechnungen','💶','formRechnung',r=>`<b>${esc(r.nummer||'')}</b><small>${esc(r.kennzeichen||'')} · ${eur(r.brutto)}</small>`);
+async function formRechnung(id,kz){const r=(await all('rechnungen')).find(x=>x.id===id)||{kennzeichen:kz||'',datum:todayISO()};
+  openSheet(`<div class="sheet-title">${appLabel('rechnung')}</div>${aiBox('r','rechnung')}${await plateField('r',r.kennzeichen)}
+    <div class="row2"><div class="field"><label>Nummer</label><input id="r-nummer" value="${esc(r.nummer||('RE-'+new Date().getFullYear()+'-'))}"></div><div class="field"><label>Datum</label><input id="r-datum" type="date" value="${esc(toISO(r.datum))}"></div></div>
+    <div class="field"><label>Leistung</label><textarea id="r-besch">${esc(r.beschreibung||'')}</textarea></div>
+    <div class="field"><label>Netto</label><input id="r-netto" type="number" step="0.01" value="${esc(r.netto||'')}" oninput="document.getElementById('r-brutto').value=(this.value*1.19).toFixed(2)"></div>
+    <div class="field"><label>Brutto (inkl. 19% MwSt)</label><input id="r-brutto" type="number" step="0.01" value="${esc(r.brutto||'')}"></div>
+    <button class="btn btn-primary" onclick="saveGeneric('rechnungen','r',${id||'null'},RENDER.rechnung)">${t('save')}</button>${id?delBtn('rechnungen',id,'RENDER.rechnung'):''}`);}
+
+RENDER.annahme=()=>listModule('annahmen','🤝','formAnnahme',r=>`<b>${esc(r.kennzeichen||'')}</b><small>${fmtD(r.datum)} · KM ${esc(r.km||'—')}</small>`);
+async function formAnnahme(id,kz){const r=(await all('annahmen')).find(x=>x.id===id)||{kennzeichen:kz||'',datum:todayISO()};
+  openSheet(`<div class="sheet-title">${appLabel('annahme')}</div>${aiBox('an','annahme')}${await plateField('an',r.kennzeichen)}
+    <div class="row2"><div class="field"><label>KM-Stand</label><input id="an-km" value="${esc(r.km||'')}"></div><div class="field"><label>Tank</label><input id="an-tank" value="${esc(r.tank||'')}" placeholder="1/2"></div></div>
+    <div class="field"><label>Schäden / Bemerkung</label><textarea id="an-anmerkung">${esc(r.anmerkung||'')}</textarea></div>
+    <div class="field"><label>Datum</label><input id="an-datum" type="date" value="${esc(toISO(r.datum))}"></div>
+    <div class="meta" style="font-size:11px;margin:-6px 0 12px">§ 631/632/650 BGB · DSGVO · zwei Unterschriften auf dem Ausdruck</div>
+    <button class="btn btn-primary" onclick="saveGeneric('annahmen','an',${id||'null'},RENDER.annahme)">${t('save')}</button>${id?delBtn('annahmen',id,'RENDER.annahme'):''}`);}
+
+/* TERMINE = Kalender */
+let calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel=todayISO();
+RENDER.termine=async function(){await drawCal();};
+async function drawCal(){
+  const termine=await all('termine');const marks={};termine.forEach(t=>{if(t.datum)marks[toISO(t.datum)]=(marks[toISO(t.datum)]||0)+1;});
+  const first=new Date(calY,calM,1);const lead=(first.getDay()+6)%7;const days=new Date(calY,calM+1,0).getDate();
+  const wd=['Mo','Di','Mi','Do','Fr','Sa','So'];const monName=new Date(calY,calM,1).toLocaleDateString(lang==='de'?'de-DE':lang,{month:'long',year:'numeric'});
+  let cells='';for(let i=0;i<lead;i++)cells+=`<div class="cal-cell muted"></div>`;
+  for(let d=1;d<=days;d++){const iso=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const cl=[(iso===todayISO()?'today':''),(iso===calSel?'sel':'')].join(' ');cells+=`<div class="cal-cell ${cl}" onclick="calPick('${iso}')">${d}${marks[iso]?'<span class="dot"></span>':''}</div>`;}
+  const dayList=termine.filter(t=>toISO(t.datum)===calSel).sort((a,b)=>(a.zeit||'').localeCompare(b.zeit||''));
+  $('#appbody').innerHTML=`<div class="cal"><div class="cal-head"><button class="cal-nav" onclick="calNav(-1)">‹</button><b>${monName}</b><button class="cal-nav" onclick="calNav(1)">›</button></div>
+    <div class="cal-grid">${wd.map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div></div>
+    <button class="btn btn-primary" onclick="formTermin(null,'',calSel)" style="margin-bottom:14px">+ ${t('new')} · ${fmtD(calSel)}</button>
+    ${dayList.length?dayList.map(r=>`<div class="list-item" onclick="formTermin(${r.id})"><div class="av">${esc(r.zeit||'•')}</div><div class="grow"><b>${esc(r.titel||'')}</b><small>${esc(r.kennzeichen||'')}</small></div><span class="chev">›</span></div>`).join(''):`<div class="empty" style="padding:24px"><p>—</p></div>`}`;}
+function calNav(d){calM+=d;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}drawCal();}
+function calPick(iso){calSel=iso;drawCal();}
+async function formTermin(id,kz,datum){const r=(await all('termine')).find(x=>x.id===id)||{kennzeichen:kz||'',datum:datum||todayISO()};
+  openSheet(`<div class="sheet-title">${appLabel('termine')}</div>${aiBox('t','termin')}
+    <div class="field"><label>Titel</label><input id="t-titel" value="${esc(r.titel||'')}"></div>${await plateField('t',r.kennzeichen)}
+    <div class="row2"><div class="field"><label>Datum</label><input id="t-datum" type="date" value="${esc(toISO(r.datum))}"></div><div class="field"><label>Uhrzeit</label><input id="t-zeit" type="time" value="${esc(r.zeit||'')}"></div></div>
+    <button class="btn btn-primary" onclick="saveGeneric('termine','t',${id||'null'},RENDER.termine)">${t('save')}</button>${id?delBtn('termine',id,'RENDER.termine'):''}`);}
+
+RENDER.lager=()=>listModule('lager','📦','formLager',r=>`<b>${esc(r.bez||'')}</b><small>${esc(r.nummer||'')} · ${esc(r.bestand||0)} × · ${eur(r.preis)}</small>`);
+async function formLager(id){const r=(await all('lager')).find(x=>x.id===id)||{};
+  openSheet(`<div class="sheet-title">${appLabel('lager')}</div>${aiBox('l','lager')}
+    <div class="field"><label>Bezeichnung</label><input id="l-bez" value="${esc(r.bez||'')}"></div>
+    <div class="field"><label>Teilenummer</label><input id="l-nummer" value="${esc(r.nummer||'')}"></div>
+    <div class="row2"><div class="field"><label>Bestand</label><input id="l-bestand" type="number" value="${esc(r.bestand||'')}"></div><div class="field"><label>Preis (netto)</label><input id="l-preis" type="number" step="0.01" value="${esc(r.preis||'')}"></div></div>
+    <button class="btn btn-primary" onclick="saveLager(${id||'null'})">${t('save')}</button>${id?delBtn('lager',id,'RENDER.lager'):''}`);}
+async function saveLager(id){const o={bez:$('#l-bez').value.trim(),nummer:$('#l-nummer').value.trim(),bestand:$('#l-bestand').value,preis:$('#l-preis').value};if(id){o.id=id;await put('lager',o);}else await add('lager',o);closeSheet();RENDER.lager();toast('✓');}
+
+/* KASSE = Einnahmen + Ausgaben */
+RENDER.kasse=async function(){const rech=await all('rechnungen');const ks=await all('kasse');
+  const einR=rech.reduce((s,r)=>s+(Number(r.brutto)||0),0);
+  const einK=ks.filter(x=>x.typ==='ein').reduce((s,x)=>s+(Number(x.betrag)||0),0);
+  const aus=ks.filter(x=>x.typ==='aus').reduce((s,x)=>s+(Number(x.betrag)||0),0);
+  const income=einR+einK;const saldo=income-aus;
+  const list=ks.slice().reverse();
+  $('#appbody').innerHTML=`<div class="kasse-bal"><div class="l">${t('balance')}</div><div class="v">${eur(saldo)}</div></div>
+    <div class="kasse-two"><div class="c c-ein"><div class="l">${t('income')}</div><div class="v">${eur(income)}</div></div><div class="c c-aus"><div class="l">${t('expense')}</div><div class="v">${eur(aus)}</div></div></div>
+    <div class="row2" style="margin-bottom:14px"><button class="btn btn-navy btn-sm" style="width:100%" onclick="formKasse(null,'ein')">${t('addincome')}</button><button class="btn btn-navy btn-sm" style="width:100%" onclick="formKasse(null,'aus')">${t('addexpense')}</button></div>
+    <div class="meta" style="font-size:11px;margin:-6px 2px 10px">${t('income')} = Rechnungen (${eur(einR)}) + Kasse-Einnahmen (${eur(einK)})</div>
+    <div class="sec-title">Bewegungen <span class="cnt">${ks.length}</span></div>
+    ${list.length?list.map(x=>`<div class="list-item" onclick="formKasse(${x.id})"><div class="av" style="background:${x.typ==='ein'?'linear-gradient(150deg,#27ae60,#1a8049)':'linear-gradient(150deg,#e74c3c,#b0341f)'}">${x.typ==='ein'?'+':'−'}</div><div class="grow"><b>${eur(x.betrag)}</b><small>${esc(x.kategorie||x.beschreibung||'')} · ${fmtD(x.datum)}</small></div><span class="tag tag-${x.typ}">${x.typ==='ein'?t('income'):t('expense')}</span></div>`).join(''):`<div class="empty" style="padding:24px"><p>—</p></div>`}`;};
+async function formKasse(id,typ){const r=(await all('kasse')).find(x=>x.id===id)||{typ:typ||'aus',datum:todayISO()};
+  openSheet(`<div class="sheet-title">${appLabel('kasse')}</div>${aiBox('ks','kasse')}
+    <div class="field"><label>Art</label><select id="ks-typ"><option value="ein" ${r.typ==='ein'?'selected':''}>${t('income')}</option><option value="aus" ${r.typ==='aus'?'selected':''}>${t('expense')}</option></select></div>
+    <div class="row2"><div class="field"><label>Betrag (€)</label><input id="ks-betrag" type="number" step="0.01" value="${esc(r.betrag||'')}"></div><div class="field"><label>Datum</label><input id="ks-datum" type="date" value="${esc(toISO(r.datum))}"></div></div>
+    <div class="field"><label>Kategorie</label><input id="ks-kat" value="${esc(r.kategorie||'')}" placeholder="Teile, Miete, Lohn, Bar…"></div>
+    <div class="field"><label>Beschreibung</label><input id="ks-besch" value="${esc(r.beschreibung||'')}"></div>
+    <button class="btn btn-primary" onclick="saveKasse(${id||'null'})">${t('save')}</button>${id?delBtn('kasse',id,'RENDER.kasse'):''}`);}
+async function saveKasse(id){const o={typ:$('#ks-typ').value,betrag:$('#ks-betrag').value,datum:$('#ks-datum').value,kategorie:$('#ks-kat').value.trim(),beschreibung:$('#ks-besch').value.trim()};
+  if(!o.betrag){toast('Betrag?');return;}if(id){o.id=id;await put('kasse',o);}else await add('kasse',o);closeSheet();RENDER.kasse();toast('✓');}
+
+/* generic */
+function filterList(listId,q){q=(q||'').toLowerCase();document.querySelectorAll('#'+listId+' .list-item').forEach(el=>{el.style.display=(el.dataset.s||'').includes(q)?'':'none';});}
+async function listModule(store,emo,form,row){const rows=await all(store);
+  $('#appbody').innerHTML=`<button class="btn btn-primary" onclick="${form}()" style="margin-bottom:14px">+ ${t('new')}</button>
+    <div class="searchbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="${t('srch')}" oninput="filterList('gen-list',this.value)"></div>
+    <div id="gen-list">${rows.length?rows.slice().reverse().map(r=>`<div class="list-item" data-s="${esc(JSON.stringify(r).toLowerCase())}" onclick="${form}(${r.id})"><div class="av">${emo}</div><div class="grow">${row(r)}</div><span class="chev">›</span></div>`).join(''):`<div class="empty"><div class="big">${emo}</div></div>`}</div>`;}
+async function saveGeneric(store,pfx,id,re){const g=k=>{const el=document.getElementById(pfx+'-'+k);return el?el.value.trim():undefined;};
+  const o={};['kz','titel','besch','datum','summe','nummer','netto','brutto','km','tank','anmerkung','zeit'].forEach(k=>{const v=g(k);if(v!==undefined)o[({kz:'kennzeichen',besch:'beschreibung'}[k])||k]=v;});
+  if(o.kennzeichen!==undefined&&!o.kennzeichen){toast('Kennzeichen?');return;}if(id){o.id=id;await put(store,o);}else await add(store,o);closeSheet();re();toast('✓');}
+
+RENDER.docs=async function(){const docs=await all('dokumente');const f=await all('fahrzeuge');
+  $('#appbody').innerHTML=`<div class="cloud-row"><div class="cloud-btn" onclick="toast('Dropbox: später')"><span class="ci">📦</span>Dropbox</div><div class="cloud-btn" onclick="toast('Drive: später')"><span class="ci">🟢</span>Drive</div><div class="cloud-btn" onclick="exportExcel()"><span class="ci">📊</span>Excel</div></div>
+    <div class="field"><label>Datei zu Kennzeichen</label><select id="doc-plate"><option value="">— ohne —</option>${f.map(x=>`<option value="${esc(x.kennzeichen)}">${esc(x.kennzeichen)} · ${esc(x.modell||'')}</option>`).join('')}</select></div>
+    <div class="dropzone" id="dz" onclick="document.getElementById('file-in').click()"><div class="di">📤</div><b>Dateien ziehen oder tippen</b><small>PDF · Foto · Excel · Word</small></div>
+    <input type="file" id="file-in" multiple style="display:none" onchange="handleFiles(this.files)">
+    <div class="sec-title">${appLabel('docs')} <span class="cnt">${docs.length}</span></div><div id="doc-list">${docList(docs)}</div>`;
+  const dz=$('#dz');['dragover','dragenter'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('drag');}));['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('drag');}));dz.addEventListener('drop',ev=>handleFiles(ev.dataTransfer.files));};
+function docList(docs){if(!docs.length)return `<div class="empty" style="padding:20px"><p>—</p></div>`;return docs.slice().reverse().map(d=>`<div class="card" style="display:flex;align-items:center;gap:11px"><span style="font-size:28px">${fileIcon(d.typ)}</span><div class="grow"><b>${esc(d.name)}</b><div class="meta">${d.kennzeichen?'<span class="tag tag-doc">'+esc(d.kennzeichen)+'</span> · ':''}${(d.size/1024).toFixed(0)} KB · ${fmtD(d.datum)}</div></div><button class="btn btn-ghost btn-sm" onclick="downloadDoc(${d.id})">↓</button><button class="btn btn-ghost btn-sm" onclick="del('dokumente',${d.id}).then(()=>RENDER.docs())">✕</button></div>`).join('');}
+async function handleFiles(files){const kz=$('#doc-plate')?$('#doc-plate').value:'';for(const file of files){const buf=await file.arrayBuffer();await add('dokumente',{name:file.name,typ:file.type,size:file.size,kennzeichen:kz,datum:todayISO(),blob:new Blob([buf],{type:file.type})});}toast(files.length+' ✓');RENDER.docs();}
+async function downloadDoc(id){const d=(await all('dokumente')).find(x=>x.id===id);if(!d||!d.blob)return;const url=URL.createObjectURL(d.blob);const a=document.createElement('a');a.href=url;a.download=d.name;a.click();URL.revokeObjectURL(url);}
+
+RENDER.set=async function(){if(!currentUser||currentUser.role!=='chef'){$('#appbody').innerHTML='<div class="empty"><div class="big">🔒</div></div>';return;}
+  const counts={};for(const s of DATA)counts[s]=(await all(s)).length;const users=await all('users');const key=await getMeta('anthropicKey');
+  $('#appbody').innerHTML=`<div class="card"><h3>${BRAND.name}</h3><div class="meta">${BRAND.addr}<br>USt-IdNr. ${BRAND.ustid} · Steuernr. ${BRAND.steuer}</div></div>
+    <div class="sec-title">🌐 ${t('lang')}</div><button class="btn btn-ghost" onclick="openLangSheet()" style="margin-bottom:6px">${LANGS.find(l=>l.c===lang).f} ${LANGS.find(l=>l.c===lang).n}</button>
+    <div class="sec-title">Benutzer & Zugriff</div><button class="btn btn-primary" onclick="formUser()" style="margin-bottom:12px">+ Benutzer</button>
+    ${users.map(u=>`<div class="list-item" onclick="formUser(${u.id})"><div class="av">${esc(u.name.slice(0,2).toUpperCase())}</div><div class="grow"><b>${esc(u.name)}</b><small><span class="role-pill ${u.role==='chef'?'':'staff'}">${u.role==='chef'?'Chef · alle':((u.apps||[]).length+' Bereiche')}</span></small></div><span class="chev">›</span></div>`).join('')}
+    <div class="sec-title">Smart-Ausfüllen (API)</div><div class="card"><div class="field"><label>Anthropic API-Key</label><input id="set-key" type="password" value="${key?'••••••••':''}" placeholder="sk-ant-…"></div><button class="btn btn-navy btn-sm" style="width:100%" onclick="saveKey()">Key speichern</button><div class="meta" style="font-size:11px;margin-top:8px">Nur lokal auf diesem Gerät. Key: console.anthropic.com</div></div>
+    <div class="sec-title">Datenbestand</div>${DATA.map(s=>`<div class="list-item" style="cursor:default"><div class="av" style="font-size:13px">${counts[s]}</div><div class="grow"><b style="text-transform:capitalize">${s}</b></div></div>`).join('')}
+    <div class="sec-title">Daten</div>
+    <button class="btn btn-navy" onclick="exportExcel()" style="margin-bottom:10px">📊 Excel/CSV Export</button>
+    <button class="btn btn-ghost" onclick="seedDemo()" style="margin-bottom:10px">🌱 Beispieldaten</button>
+    <button class="btn btn-ghost" onclick="lockNow()" style="margin-bottom:10px">🔒 Sperren</button>
+    <button class="btn btn-ghost" onclick="if(confirm('ALLE Daten löschen? (Benutzer bleiben)'))wipe()">🗑 Daten löschen</button>
+    <div class="meta" style="text-align:center;margin-top:18px;font-size:11px">WerkstattPRO · NEUE WELT AUTO · 100% lokal (IndexedDB)</div>`;};
+async function saveKey(){const v=$('#set-key').value.trim();if(v&&!v.includes('•')){await setMeta('anthropicKey',v);toast('✓');}else if(!v){await setMeta('anthropicKey','');toast('✓');}RENDER.set();}
+async function formUser(id){const users=await all('users');const u=users.find(x=>x.id===id)||{role:'staff',apps:['akte','autos','auftrag']};const isChef=u.role==='chef';
+  const chks=APPS.filter(a=>STAFF_PICKABLE.includes(a.id)).map(a=>{const on=(u.apps||[]).includes(a.id);return `<label class="${on?'sel':''}"><input type="checkbox" value="${a.id}" ${on?'checked':''} onchange="this.parentElement.classList.toggle('sel',this.checked)"> ${a.ic} ${appLabel(a.id)}</label>`;}).join('');
+  openSheet(`<div class="sheet-title">Benutzer</div>
+    <div class="field"><label>Name</label><input id="u-name" value="${esc(u.name||'')}" placeholder="Slavik / Mechaniker"></div>
+    <div class="field"><label>4-stelliger Code</label><input id="u-pin" inputmode="numeric" maxlength="4" value="${esc(u.pin||'')}" style="letter-spacing:6px"></div>
+    <div class="field"><label><input type="checkbox" id="u-chef" ${isChef?'checked':''} style="width:auto;accent-color:var(--gold)" onchange="document.getElementById('u-apps').style.display=this.checked?'none':'grid'"> Chef — <b>alle</b> Bereiche</label></div>
+    <div class="sec-title" style="margin-top:4px">Erlaubte Bereiche</div><div class="appchk" id="u-apps" style="display:${isChef?'none':'grid'}">${chks}</div>
+    <button class="btn btn-primary" onclick="saveUser(${id||'null'})">${t('save')}</button>${id?`<button class="btn btn-ghost" style="margin-top:9px" onclick="delUser(${id})">${t('del')}</button>`:''}`);}
+async function saveUser(id){const name=$('#u-name').value.trim();const pin=$('#u-pin').value.trim();if(!name){toast('Name?');return;}if(!/^\d{4}$/.test(pin)){toast('4 Ziffern');return;}
+  const users=await all('users');if(users.some(x=>x.pin===pin&&x.id!==id)){toast('Code vergeben');return;}
+  const chef=$('#u-chef').checked;const apps=chef?ALL_IDS:[...document.querySelectorAll('#u-apps input:checked')].map(c=>c.value);
+  const o={name,pin,role:chef?'chef':'staff',apps};if(id){o.id=id;await put('users',o);if(currentUser&&currentUser.id===id)currentUser=o;}else await add('users',o);closeSheet();RENDER.set();toast('✓');}
+async function delUser(id){const users=await all('users');if(currentUser&&currentUser.id===id){toast('Eigenen nicht');return;}
+  if(users.filter(u=>u.role==='chef').length<=1&&users.find(u=>u.id===id)?.role==='chef'){toast('Letzten Chef nicht');return;}
+  if(confirm('?')){await del('users',id);closeSheet();RENDER.set();toast('✓');}}
+
+async function exportExcel(){let csv='\uFEFF';for(const s of ['kunden','fahrzeuge','auftraege','kostenvoranschlaege','rechnungen','annahmen','termine','lager','kasse']){const rows=await all(s);if(!rows.length)continue;csv+='### '+s.toUpperCase()+'\n';const keys=[...new Set(rows.flatMap(r=>Object.keys(r).filter(k=>k!=='blob')))];csv+=keys.join(';')+'\n';rows.forEach(r=>{csv+=keys.map(k=>('"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"')).join(';')+'\n';});csv+='\n';}
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='NWASB-Export-'+todayISO()+'.csv';a.click();toast('✓');}
+async function wipe(){for(const s of DATA){const rows=await all(s);for(const r of rows)await del(s,r.id);}toast('✓');RENDER.set();}
+async function seedDemo(){const k1=await add('kunden',{name:'Murat Demir',tel:'+49 173 1234567',ort:'Berlin',plz:'13403'});const k2=await add('kunden',{name:'Anna Schmidt',tel:'+49 175 7654321',ort:'Berlin',plz:'13409'});
+  await add('fahrzeuge',{kennzeichen:'B-NW 1234',kundeId:k1,modell:'VW Golf 7 1.6 TDI',vin:'WVWZZZ1KZAW000001',hsntsn:'0603/BGU',km:'128400',ez:'05/2015'});
+  await add('fahrzeuge',{kennzeichen:'B-MD 88',kundeId:k2,modell:'Audi A4 Avant 2.0 TFSI',vin:'WAUZZZ8K0DA000002',hsntsn:'0588/BNF',km:'94200',ez:'09/2017'});
+  await add('auftraege',{kennzeichen:'B-NW 1234',titel:'Große Inspektion + TÜV',beschreibung:'Ölwechsel, Filter, Bremsen',datum:todayISO()});
+  await add('kostenvoranschlaege',{kennzeichen:'B-NW 1234',titel:'Bremsen vorne',summe:'310.00',datum:todayISO()});
+  await add('rechnungen',{kennzeichen:'B-NW 1234',nummer:'RE-2026-0042',netto:'260.50',brutto:'310.00',datum:todayISO(),beschreibung:'Bremsbeläge + Arbeit'});
+  await add('termine',{kennzeichen:'B-NW 1234',titel:'Reifenwechsel',datum:todayISO(),zeit:'09:00'});
+  await add('kasse',{typ:'aus',betrag:'145.90',kategorie:'Teile',beschreibung:'Bremsbeläge Einkauf',datum:todayISO()});
+  toast('✓');RENDER.set();}
+boot();
+</script>
+</body>
+</html>
