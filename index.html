@@ -367,10 +367,10 @@ async function akteFull(f){const kn=await all('kunden');const k=kn.find(c=>c.id=
     <div class="specs">${f.modell?`<span class="spec">🚗 <b>${esc(f.modell)}</b></span>`:''}${f.vin?`<span class="spec">VIN <b>${esc(f.vin)}</b></span>`:''}${f.hsntsn?`<span class="spec">HSN/TSN <b>${esc(f.hsntsn)}</b></span>`:''}${f.km?`<span class="spec">KM <b>${esc(f.km)}</b></span>`:''}${k&&k.tel?`<span class="spec">☎ <b>${esc(k.tel)}</b></span>`:''}</div></div>
     <div class="row2" style="margin-bottom:6px"><button class="btn btn-navy btn-sm" style="width:100%" onclick="formAuftrag(null,'${esc(kz)}')">+ ${appLabel('auftrag')}</button><button class="btn btn-navy btn-sm" style="width:100%" onclick="formKV(null,'${esc(kz)}')">+ ${appLabel('kv')}</button></div>
     <div class="row2" style="margin-bottom:6px"><button class="btn btn-navy btn-sm" style="width:100%" onclick="formRechnung(null,'${esc(kz)}')">+ ${appLabel('rechnung')}</button><button class="btn btn-navy btn-sm" style="width:100%" onclick="formAnnahme(null,'${esc(kz)}')">+ ${appLabel('annahme')}</button></div>
-    ${sec('📝',auf,a=>`<div class="card"><span class="tag tag-auftrag">AUFTRAG</span> <b style="float:right">${fmtD(a.datum)}</b><h3 style="clear:both">${esc(a.titel||'')}</h3><div class="meta">${esc(a.beschreibung||'')}</div></div>`)}
-    ${sec('🧾',kvs,a=>`<div class="card"><span class="tag tag-kv">KV</span> <b style="float:right">${eur(a.summe)}</b><h3 style="clear:both">${esc(a.titel||'')}</h3><div class="meta">${fmtD(a.datum)} · netto</div></div>`)}
-    ${sec('💶',rech,a=>`<div class="card"><span class="tag tag-rechnung">RECHNUNG</span> <b style="float:right">${eur(a.brutto)}</b><h3 style="clear:both">${esc(a.nummer||'')}</h3><div class="meta">${fmtD(a.datum)} · inkl. 19% MwSt</div></div>`)}
-    ${sec('🤝',ann,a=>`<div class="card"><span class="tag tag-annahme">ANNAHME</span> <b style="float:right">${fmtD(a.datum)}</b><h3 style="clear:both">Annahme</h3><div class="meta">KM ${esc(a.km||'—')} · ${esc(a.anmerkung||'')}</div></div>`)}
+    ${sec('📝',auf,a=>`<div class="card"><span class="tag tag-auftrag">AUFTRAG</span> <b style="float:right">${fmtD(a.datum)}</b><h3 style="clear:both">${esc(a.titel||'')}</h3><div class="meta">${esc(a.beschreibung||'')}</div><button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="printDoc('auftrag',${a.id})">🖨️ PDF</button> <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="formAuftrag(${a.id})">✏️</button></div>`)}
+    ${sec('🧾',kvs,a=>`<div class="card"><span class="tag tag-kv">KV</span> <b style="float:right">${eur(a.summe)}</b><h3 style="clear:both">${esc(a.titel||'')}</h3><div class="meta">${fmtD(a.datum)} · netto</div><button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="printDoc('kv',${a.id})">🖨️ PDF</button> <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="formKV(${a.id})">✏️</button></div>`)}
+    ${sec('💶',rech,a=>`<div class="card"><span class="tag tag-rechnung">RECHNUNG</span> <b style="float:right">${eur(a.brutto)}</b><h3 style="clear:both">${esc(a.nummer||'')}</h3><div class="meta">${fmtD(a.datum)} · inkl. 19% MwSt</div><button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="printDoc('rechnung',${a.id})">🖨️ PDF</button> <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="formRechnung(${a.id})">✏️</button></div>`)}
+    ${sec('🤝',ann,a=>`<div class="card"><span class="tag tag-annahme">ANNAHME</span> <b style="float:right">${fmtD(a.datum)}</b><h3 style="clear:both">Annahme</h3><div class="meta">KM ${esc(a.km||'—')} · ${esc(a.anmerkung||'')}</div><button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="printDoc('annahme',${a.id})">🖨️ PDF</button> <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="formAnnahme(${a.id})">✏️</button></div>`)}
     ${sec('📁',docs,d=>`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="font-size:26px">${fileIcon(d.typ)}</span><div class="grow"><b>${esc(d.name)}</b><div class="meta">${fmtD(d.datum)} · ${(d.size/1024).toFixed(0)} KB</div></div><button class="btn btn-ghost btn-sm" onclick="downloadDoc(${d.id})">↓</button></div>`)}`;}
 function fileIcon(t){t=(t||'').toLowerCase();if(t.includes('pdf'))return'📄';if(t.includes('image'))return'🖼️';if(t.includes('sheet')||t.includes('excel')||t.includes('csv'))return'📊';if(t.includes('word'))return'📝';return'📎';}
 
@@ -410,31 +410,137 @@ async function saveAuto(id){const kz=$('#f-kz').value.trim().toUpperCase();if(!k
 async function plateField(prefix,sel){const f=await all('fahrzeuge');return `<div class="field"><label>Kennzeichen *</label><select id="${prefix}-kz">${`<option value="">— wählen —</option>`+f.map(x=>`<option value="${esc(x.kennzeichen)}" ${sel===x.kennzeichen?'selected':''}>${esc(x.kennzeichen)} · ${esc(x.modell||'')}</option>`).join('')}</select><input id="${prefix}-kz-txt" style="display:none"></div>`;}
 function delBtn(store,id,re){return `<button class="btn btn-ghost" style="margin-top:9px" onclick="if(confirm('?'))del('${store}',${id}).then(()=>{closeSheet();${re}();toast('✓')})">${t('del')}</button>`;}
 
+/* ===== POSITIONEN (Zeilen mit Auto-Summe) ===== */
+const _posMode={};
+function posRowHTML(prefix,p){return `<div class="posrow" style="display:grid;grid-template-columns:1fr 50px 78px 26px;gap:6px;margin-bottom:6px;align-items:center">
+  <input class="pos-bez" placeholder="Teil / Arbeit" value="${esc(p.bez||'')}" style="padding:10px">
+  <input class="pos-menge" type="number" step="0.5" value="${esc(p.menge!=null?p.menge:1)}" style="text-align:center;padding:10px" oninput="posRecalc('${prefix}')">
+  <input class="pos-preis" type="number" step="0.01" placeholder="€" value="${esc(p.preis!=null?p.preis:'')}" style="padding:10px" oninput="posRecalc('${prefix}')">
+  <button onclick="this.closest('.posrow').remove();posRecalc('${prefix}')" style="border:0;background:#f3f5fb;border-radius:9px;padding:9px;cursor:pointer">✕</button></div>`;}
+function posBox(prefix,positionen,mode){_posMode[prefix]=mode;
+  const rows=(positionen&&positionen.length?positionen:[{bez:'',menge:1,preis:''}]).map(p=>posRowHTML(prefix,p)).join('');
+  return `<div class="sec-title" style="margin-top:8px">Positionen</div>
+    <div style="display:grid;grid-template-columns:1fr 50px 78px 26px;gap:6px;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px"><span>Bezeichnung</span><span style="text-align:center">Menge</span><span>€ / Einh.</span><span></span></div>
+    <div id="${prefix}-pos">${rows}</div>
+    <button class="btn btn-ghost btn-sm" onclick="addPos('${prefix}')" style="margin:2px 0 10px">+ Position</button>
+    <div id="${prefix}-tot" class="card" style="padding:13px;margin-bottom:12px"></div>`;}
+function addPos(prefix){document.getElementById(prefix+'-pos').insertAdjacentHTML('beforeend',posRowHTML(prefix,{bez:'',menge:1,preis:''}));posRecalc(prefix);}
+function readPos(prefix){return [...document.querySelectorAll('#'+prefix+'-pos .posrow')].map(r=>({bez:r.querySelector('.pos-bez').value.trim(),menge:parseFloat(r.querySelector('.pos-menge').value)||0,preis:parseFloat(r.querySelector('.pos-preis').value)||0})).filter(p=>p.bez||p.preis);}
+function posRecalc(prefix){const rows=readPos(prefix);const hasPos=rows.length>0;const mode=_posMode[prefix];const tot=document.getElementById(prefix+'-tot');if(!tot)return;
+  if(mode==='re'){const netto=hasPos?rows.reduce((s,p)=>s+p.menge*p.preis,0):(parseFloat((document.getElementById('r-netto')||{}).value)||0);const brutto=hasPos?netto*1.19:(parseFloat((document.getElementById('r-brutto')||{}).value)||netto*1.19);const mwst=brutto-netto;
+    if(hasPos){const n=document.getElementById('r-netto');if(n)n.value=netto.toFixed(2);const b=document.getElementById('r-brutto');if(b)b.value=brutto.toFixed(2);}
+    tot.innerHTML=`<div style="display:flex;justify-content:space-between"><span>Netto</span><b>${eur(netto)}</b></div><div style="display:flex;justify-content:space-between;color:var(--muted)"><span>19% MwSt</span><span>${eur(mwst)}</span></div><div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding-top:7px;font-size:17px"><b>Brutto</b><b style="color:var(--navy)">${eur(brutto)}</b></div>`;
+  }else{const netto=hasPos?rows.reduce((s,p)=>s+p.menge*p.preis,0):(parseFloat((document.getElementById('kv-summe')||{}).value)||0);
+    if(hasPos){const s=document.getElementById('kv-summe');if(s)s.value=netto.toFixed(2);}
+    tot.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:16px"><b>Summe netto</b><b style="color:var(--navy)">${eur(netto)}</b></div><div class="meta" style="font-size:11px;margin-top:4px">zzgl. 19% MwSt</div>`;}}
+
+/* ===== PDF / DRUCKEN (A4, NWASB-Branding) ===== */
+function posTablePDF(rec,isRechnung){const pos=rec.positionen||[];
+  if(pos.length){let netto=0;const rows=pos.map((p,i)=>{const g=(p.menge||0)*(p.preis||0);netto+=g;return `<tr><td>${i+1}</td><td>${esc(p.bez||'')}</td><td class="r">${p.menge||0}</td><td class="r">${eur(p.preis)}</td><td class="r">${eur(g)}</td></tr>`;}).join('');
+    const mwst=netto*0.19,brutto=netto*1.19;
+    return `<table class="pos"><thead><tr><th style="width:34px">Pos</th><th>Bezeichnung</th><th class="r">Menge</th><th class="r">Einzel</th><th class="r">Gesamt</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="tot">${isRechnung?`<div class="tl"><span>Nettobetrag</span><span>${eur(netto)}</span></div><div class="tl"><span>zzgl. 19% MwSt</span><span>${eur(mwst)}</span></div><div class="tl grand"><span>Rechnungsbetrag</span><span>${eur(brutto)}</span></div>`:`<div class="tl grand"><span>Summe netto</span><span>${eur(netto)}</span></div><div class="note">Alle Preise verstehen sich netto zzgl. 19% MwSt.</div>`}</div>`;}
+  if(isRechnung){const netto=Number(rec.netto)||0,brutto=Number(rec.brutto)||netto*1.19,mwst=brutto-netto;
+    return `<div class="tot"><div class="tl"><span>Nettobetrag</span><span>${eur(netto)}</span></div><div class="tl"><span>zzgl. 19% MwSt</span><span>${eur(mwst)}</span></div><div class="tl grand"><span>Rechnungsbetrag</span><span>${eur(brutto)}</span></div></div>`;}
+  return `<div class="tot"><div class="tl grand"><span>Summe netto</span><span>${eur(rec.summe)}</span></div><div class="note">Alle Preise verstehen sich netto zzgl. 19% MwSt.</div></div>`;}
+function docBody(type,rec,fz,kn){
+  if(type==='auftrag')return `<div class="lbl">Auftragsbeschreibung</div><div class="box">${esc(rec.titel||'')}${rec.titel?'<br>':''}${esc(rec.beschreibung||'')||'—'}</div>
+    <div class="sign"><div><div class="sigline"></div>Kunde</div><div><div class="sigline"></div>Werkstatt</div></div>`;
+  if(type==='kv')return `${rec.titel?`<div class="lbl">Betreff</div><div class="box">${esc(rec.titel)}</div>`:''}${rec.beschreibung?`<div class="box" style="margin-bottom:14px">${esc(rec.beschreibung)}</div>`:''}${posTablePDF(rec,false)}
+    <p class="small">Dieser Kostenvoranschlag ist freibleibend. Gültigkeit 14 Tage. Mehrkosten werden vor Ausführung mitgeteilt.</p>`;
+  if(type==='rechnung')return `${rec.beschreibung?`<div class="lbl">Leistung</div><div class="box">${esc(rec.beschreibung)}</div>`:''}${posTablePDF(rec,true)}
+    <p class="small">Zahlbar sofort ohne Abzug. Es gelten unsere AGB. Vielen Dank für Ihren Auftrag.</p>`;
+  if(type==='annahme')return `<table class="kv2"><tr><td>KM-Stand</td><td>${esc(rec.km||'—')}</td><td>Tankstand</td><td>${esc(rec.tank||'—')}</td></tr></table>
+    <div class="lbl">Schäden / Bemerkungen</div><div class="box" style="min-height:70px">${esc(rec.anmerkung||'')||'—'}</div>
+    <p class="small">Mit der Unterschrift bestätigt der Kunde die Übergabe des Fahrzeugs zur Reparatur/Wartung. Es gelten §§ 631, 632, 650 BGB. Datenverarbeitung nach DSGVO.</p>
+    <div class="sign"><div><div class="sigline"></div>Kunde · Datum</div><div><div class="sigline"></div>Werkstatt · Datum</div></div>`;
+  return '';}
+async function printDoc(type,id){const stores={auftrag:'auftraege',kv:'kostenvoranschlaege',rechnung:'rechnungen',annahme:'annahmen'};
+  const rec=(await all(stores[type])).find(x=>x.id===id);if(!rec){toast('—');return;}
+  const fz=(await all('fahrzeuge')).find(x=>normKZ(x.kennzeichen)===normKZ(rec.kennzeichen))||{};
+  const kn=(await all('kunden')).find(c=>c.id===fz.kundeId)||{};
+  const titles={auftrag:'Werkstattauftrag',kv:'Kostenvoranschlag',rechnung:'Rechnung',annahme:'Fahrzeugannahme'};
+  const no=rec.nummer||(type==='kv'?'KV-'+(rec.id||''):type==='auftrag'?'AU-'+(rec.id||''):type==='annahme'?'AN-'+(rec.id||''):'');
+  const kAdr=[kn.adr,[kn.plz,kn.ort].filter(Boolean).join(' ')].filter(Boolean).join('<br>');
+  const html=`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${titles[type]} ${esc(no)}</title>
+  <style>
+    @page{size:A4;margin:18mm 16mm;}*{box-sizing:border-box;}
+    body{font-family:-apple-system,Arial,sans-serif;color:#1a2236;font-size:12px;margin:0;}
+    .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${BRAND.gold};padding-bottom:12px;}
+    .brand b{font-size:20px;color:${BRAND.navy};letter-spacing:.3px;} .brand .nm{font-size:13px;font-weight:700;color:${BRAND.navy};margin-top:2px;} .brand .ad{font-size:10.5px;color:#667;margin-top:3px;line-height:1.5;}
+    .logo{width:54px;height:54px;border-radius:13px;background:linear-gradient(150deg,${BRAND.gold},#a8851a);color:${BRAND.navy};font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;}
+    .meta{text-align:right;font-size:10.5px;color:#556;margin-top:4px;}
+    h1{font-size:22px;color:${BRAND.navy};margin:22px 0 2px;} .docno{color:#778;font-size:11px;margin-bottom:18px;}
+    .parties{display:flex;justify-content:space-between;gap:20px;margin-bottom:18px;}
+    .pcard{flex:1;background:#f6f7fb;border-radius:9px;padding:11px 13px;} .pcard .t{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:#889;font-weight:700;margin-bottom:5px;} .pcard b{font-size:12.5px;color:#1a2236;} .pcard div{font-size:11px;color:#445;line-height:1.5;}
+    .plate{display:inline-block;border:2px solid ${BRAND.navy};border-radius:5px;padding:1px 8px;font-weight:800;font-family:monospace;letter-spacing:1px;color:${BRAND.navy};margin-top:3px;}
+    .lbl{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:#889;font-weight:700;margin:14px 0 5px;}
+    .box{background:#fafbfd;border:1px solid #e6e9f2;border-radius:8px;padding:11px 13px;font-size:12px;line-height:1.55;}
+    table.pos{width:100%;border-collapse:collapse;margin-top:6px;font-size:11.5px;} table.pos th{background:${BRAND.navy};color:#fff;text-align:left;padding:8px 9px;font-size:10.5px;} table.pos td{padding:8px 9px;border-bottom:1px solid #e6e9f2;} table.pos .r{text-align:right;}
+    .kv2{width:100%;border-collapse:collapse;margin:6px 0;} .kv2 td{padding:9px 11px;border:1px solid #e6e9f2;font-size:12px;} .kv2 td:nth-child(odd){background:#f6f7fb;font-weight:700;width:120px;color:#556;}
+    .tot{margin-top:12px;margin-left:auto;width:62%;} .tot .tl{display:flex;justify-content:space-between;padding:5px 2px;font-size:12px;} .tot .grand{border-top:2px solid ${BRAND.navy};margin-top:4px;padding-top:8px;font-size:15px;font-weight:800;color:${BRAND.navy};} .tot .note{font-size:10px;color:#778;margin-top:6px;text-align:right;}
+    .sign{display:flex;gap:40px;margin-top:46px;} .sign>div{flex:1;font-size:10.5px;color:#667;} .sigline{border-top:1px solid #334;margin-bottom:5px;height:34px;}
+    .small{font-size:10px;color:#778;margin-top:14px;line-height:1.5;}
+    .foot{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #e6e9f2;padding-top:7px;font-size:9px;color:#889;text-align:center;line-height:1.5;}
+    .bar{position:fixed;top:0;left:0;right:0;background:${BRAND.navy};color:#fff;padding:9px;text-align:center;font-size:13px;}
+    .bar button{background:${BRAND.gold};color:${BRAND.navy};border:0;padding:7px 16px;border-radius:7px;font-weight:800;cursor:pointer;font-size:13px;margin-left:8px;}
+    @media print{.bar{display:none;}}
+  </style></head><body>
+  <div class="bar">PDF olarak kaydetmek için Yazdır → „Als PDF sichern"<button onclick="window.print()">🖨️ Drucken / PDF</button></div>
+  <div style="height:34px"></div>
+  <div class="head"><div class="brand"><div style="display:flex;align-items:center;gap:11px"><div class="logo">NW</div><div><b>WerkstattPRO</b><div class="nm">${BRAND.name}</div></div></div><div class="ad">${BRAND.addr}<br>USt-IdNr. ${BRAND.ustid} · Steuernr. ${BRAND.steuer}</div></div>
+    <div class="meta">Datum: ${fmtD(rec.datum)||today()}${no?'<br>Nr.: '+esc(no):''}</div></div>
+  <h1>${titles[type]}</h1><div class="docno">${no?'Beleg-Nr. '+esc(no)+' · ':''}${fz.kennzeichen?'Fahrzeug '+esc(fz.kennzeichen):''}</div>
+  <div class="parties">
+    <div class="pcard"><div class="t">Kunde</div><b>${esc(kn.name||'—')}</b><div>${kAdr||''}${kn.tel?'<br>Tel: '+esc(kn.tel):''}</div></div>
+    <div class="pcard"><div class="t">Fahrzeug</div><b>${esc(fz.modell||'—')}</b><div><span class="plate">${esc(fz.kennzeichen||'—')}</span>${fz.vin?'<br>VIN: '+esc(fz.vin):''}${fz.hsntsn?'<br>HSN/TSN: '+esc(fz.hsntsn):''}${fz.km?'<br>KM: '+esc(fz.km):''}</div></div>
+  </div>
+  ${docBody(type,rec,fz,kn)}
+  <div class="foot">${BRAND.name} · ${BRAND.addr} · USt-IdNr. ${BRAND.ustid} · neueweltautoserviceberlin@gmail.com</div>
+  <script>window.onload=function(){setTimeout(function(){window.print();},400);};<\/script>
+  </body></html>`;
+  const w=window.open('','_blank');if(!w){toast('Bitte Popups erlauben');return;}
+  w.document.write(html);w.document.close();}
+
 RENDER.auftrag=()=>listModule('auftraege','📝','formAuftrag',r=>`<b>${esc(r.titel||'')}</b><small>${esc(r.kennzeichen||'')} · ${fmtD(r.datum)}</small>`);
 async function formAuftrag(id,kz){const r=(await all('auftraege')).find(x=>x.id===id)||{kennzeichen:kz||'',datum:todayISO()};
   openSheet(`<div class="sheet-title">${appLabel('auftrag')}</div>${aiBox('a','auftrag')}${await plateField('a',r.kennzeichen)}
     <div class="field"><label>Titel</label><input id="a-titel" value="${esc(r.titel||'')}"></div>
     <div class="field"><label>Beschreibung</label><textarea id="a-besch">${esc(r.beschreibung||'')}</textarea></div>
     <div class="field"><label>Datum</label><input id="a-datum" type="date" value="${esc(toISO(r.datum))}"></div>
-    <button class="btn btn-primary" onclick="saveGeneric('auftraege','a',${id||'null'},RENDER.auftrag)">${t('save')}</button>${id?delBtn('auftraege',id,'RENDER.auftrag'):''}`);}
+    <button class="btn btn-primary" onclick="saveGeneric('auftraege','a',${id||'null'},RENDER.auftrag)">${t('save')}</button>${id?`<button class="btn btn-navy" style="margin-top:9px" onclick="printDoc('auftrag',${id})">🖨️ PDF / Drucken</button>`:''}${id?delBtn('auftraege',id,'RENDER.auftrag'):''}`);}
 
 RENDER.kv=()=>listModule('kostenvoranschlaege','🧾','formKV',r=>`<b>${esc(r.titel||'')}</b><small>${esc(r.kennzeichen||'')} · ${eur(r.summe)} netto</small>`);
 async function formKV(id,kz){const r=(await all('kostenvoranschlaege')).find(x=>x.id===id)||{kennzeichen:kz||'',datum:todayISO()};
   openSheet(`<div class="sheet-title">${appLabel('kv')}</div>${aiBox('kv','kv')}${await plateField('kv',r.kennzeichen)}
     <div class="field"><label>Titel</label><input id="kv-titel" value="${esc(r.titel||'')}"></div>
     <div class="field"><label>Beschreibung</label><textarea id="kv-besch">${esc(r.beschreibung||'')}</textarea></div>
-    <div class="row2"><div class="field"><label>Summe (netto)</label><input id="kv-summe" type="number" step="0.01" value="${esc(r.summe||'')}"></div><div class="field"><label>Datum</label><input id="kv-datum" type="date" value="${esc(toISO(r.datum))}"></div></div>
-    <div class="meta" style="margin:-4px 0 12px;font-size:12px">Alle Preise verstehen sich netto zzgl. 19% MwSt.</div>
-    <button class="btn btn-primary" onclick="saveGeneric('kostenvoranschlaege','kv',${id||'null'},RENDER.kv)">${t('save')}</button>${id?delBtn('kostenvoranschlaege',id,'RENDER.kv'):''}`);}
+    ${posBox('kv',r.positionen,'kv')}
+    <div class="row2"><div class="field"><label>Summe netto (auto)</label><input id="kv-summe" type="number" step="0.01" value="${esc(r.summe||'')}"></div><div class="field"><label>Datum</label><input id="kv-datum" type="date" value="${esc(toISO(r.datum))}"></div></div>
+    <button class="btn btn-primary" onclick="saveKV(${id||'null'})">${t('save')}</button>
+    ${id?`<button class="btn btn-navy" style="margin-top:9px" onclick="printDoc('kv',${id})">🖨️ PDF / Drucken</button>`:''}
+    ${id?delBtn('kostenvoranschlaege',id,'RENDER.kv'):''}`);posRecalc('kv');}
+async function saveKV(id){const kennz=$('#kv-kz').value;if(!kennz){toast('Kennzeichen?');return;}
+  const positionen=readPos('kv');const netto=positionen.reduce((s,p)=>s+p.menge*p.preis,0);
+  const summe=(netto>0?netto:(parseFloat($('#kv-summe').value)||0)).toFixed(2);
+  const o={kennzeichen:kennz,titel:$('#kv-titel').value.trim(),beschreibung:$('#kv-besch').value.trim(),datum:$('#kv-datum').value,positionen,summe};
+  if(id){o.id=id;await put('kostenvoranschlaege',o);}else await add('kostenvoranschlaege',o);closeSheet();RENDER.kv();toast('✓');}
 
 RENDER.rechnung=()=>listModule('rechnungen','💶','formRechnung',r=>`<b>${esc(r.nummer||'')}</b><small>${esc(r.kennzeichen||'')} · ${eur(r.brutto)}</small>`);
 async function formRechnung(id,kz){const r=(await all('rechnungen')).find(x=>x.id===id)||{kennzeichen:kz||'',datum:todayISO()};
   openSheet(`<div class="sheet-title">${appLabel('rechnung')}</div>${aiBox('r','rechnung')}${await plateField('r',r.kennzeichen)}
     <div class="row2"><div class="field"><label>Nummer</label><input id="r-nummer" value="${esc(r.nummer||('RE-'+new Date().getFullYear()+'-'))}"></div><div class="field"><label>Datum</label><input id="r-datum" type="date" value="${esc(toISO(r.datum))}"></div></div>
     <div class="field"><label>Leistung</label><textarea id="r-besch">${esc(r.beschreibung||'')}</textarea></div>
-    <div class="field"><label>Netto</label><input id="r-netto" type="number" step="0.01" value="${esc(r.netto||'')}" oninput="document.getElementById('r-brutto').value=(this.value*1.19).toFixed(2)"></div>
-    <div class="field"><label>Brutto (inkl. 19% MwSt)</label><input id="r-brutto" type="number" step="0.01" value="${esc(r.brutto||'')}"></div>
-    <button class="btn btn-primary" onclick="saveGeneric('rechnungen','r',${id||'null'},RENDER.rechnung)">${t('save')}</button>${id?delBtn('rechnungen',id,'RENDER.rechnung'):''}`);}
+    ${posBox('r',r.positionen,'re')}
+    <div class="row2"><div class="field"><label>Netto (auto)</label><input id="r-netto" type="number" step="0.01" value="${esc(r.netto||'')}" oninput="document.getElementById('r-brutto').value=(this.value*1.19).toFixed(2)"></div><div class="field"><label>Brutto (19% MwSt)</label><input id="r-brutto" type="number" step="0.01" value="${esc(r.brutto||'')}"></div></div>
+    <button class="btn btn-primary" onclick="saveRechnung(${id||'null'})">${t('save')}</button>
+    ${id?`<button class="btn btn-navy" style="margin-top:9px" onclick="printDoc('rechnung',${id})">🖨️ PDF / Drucken</button>`:''}
+    ${id?delBtn('rechnungen',id,'RENDER.rechnung'):''}`);posRecalc('r');}
+async function saveRechnung(id){const kennz=$('#r-kz').value;if(!kennz){toast('Kennzeichen?');return;}
+  const positionen=readPos('r');const pNetto=positionen.reduce((s,p)=>s+p.menge*p.preis,0);
+  const netto=(pNetto>0?pNetto:(parseFloat($('#r-netto').value)||0));const brutto=(pNetto>0?pNetto*1.19:(parseFloat($('#r-brutto').value)||netto*1.19));
+  const o={kennzeichen:kennz,nummer:$('#r-nummer').value.trim(),beschreibung:$('#r-besch').value.trim(),datum:$('#r-datum').value,positionen,netto:netto.toFixed(2),brutto:brutto.toFixed(2)};
+  if(id){o.id=id;await put('rechnungen',o);}else await add('rechnungen',o);closeSheet();RENDER.rechnung();toast('✓');}
 
 RENDER.annahme=()=>listModule('annahmen','🤝','formAnnahme',r=>`<b>${esc(r.kennzeichen||'')}</b><small>${fmtD(r.datum)} · KM ${esc(r.km||'—')}</small>`);
 async function formAnnahme(id,kz){const r=(await all('annahmen')).find(x=>x.id===id)||{kennzeichen:kz||'',datum:todayISO()};
@@ -443,7 +549,7 @@ async function formAnnahme(id,kz){const r=(await all('annahmen')).find(x=>x.id==
     <div class="field"><label>Schäden / Bemerkung</label><textarea id="an-anmerkung">${esc(r.anmerkung||'')}</textarea></div>
     <div class="field"><label>Datum</label><input id="an-datum" type="date" value="${esc(toISO(r.datum))}"></div>
     <div class="meta" style="font-size:11px;margin:-6px 0 12px">§ 631/632/650 BGB · DSGVO · zwei Unterschriften auf dem Ausdruck</div>
-    <button class="btn btn-primary" onclick="saveGeneric('annahmen','an',${id||'null'},RENDER.annahme)">${t('save')}</button>${id?delBtn('annahmen',id,'RENDER.annahme'):''}`);}
+    <button class="btn btn-primary" onclick="saveGeneric('annahmen','an',${id||'null'},RENDER.annahme)">${t('save')}</button>${id?`<button class="btn btn-navy" style="margin-top:9px" onclick="printDoc('annahme',${id})">🖨️ PDF / Drucken</button>`:''}${id?delBtn('annahmen',id,'RENDER.annahme'):''}`);}
 
 /* TERMINE = Kalender */
 let calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel=todayISO();
